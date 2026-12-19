@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TeePublic Automation</title>
+<link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+<div class="app-shell">
+<aside class="sidebar" aria-label="Dashboard navigation">
+  <div class="side-brand">
+    <div class="brand-mark" aria-hidden="true">TP</div>
+    <div class="side-brand-text">
+      <div id="brandTitle" class="side-brand-name">TeePublic Automation</div>
+      <div class="side-brand-sub">POD listing studio</div>
+    </div>
+  </div>
+  <nav class="side-nav">
+    <a href="#generator"><span class="nav-ico" aria-hidden="true">✦</span>Design Generator</a>
+    <a href="#research"><span class="nav-ico" aria-hidden="true">◎</span>Research niches</a>
+    <a href="#step1"><span class="nav-num">1</span>Add designs</a>
+    <a href="#step2"><span class="nav-num">2</span>Listing details</a>
+    <a href="#step3"><span class="nav-num">3</span>Review &amp; publish</a>
+    <a href="#step4"><span class="nav-num">4</span>Queue &amp; logs</a>
+    <a href="#profiles"><span class="nav-ico" aria-hidden="true">◉</span>Account profiles</a>
+    <a href="#settings"><span class="nav-ico" aria-hidden="true">⚙</span>Settings</a>
+  </nav>
+  <div class="side-status" id="connPill"><span class="status-dot" aria-hidden="true"></span><span id="connPillText">Checking extension…</span></div>
+  <div class="side-foot"><span id="versionLabel">v1.3.1</span> · 100% local<br>No subscription · No tokens</div>
+</aside>
+<div class="main-col">
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div>
+      <h1>Dashboard</h1>
+      <p id="brandTagline" class="tagline"></p>
+    </div>
+    <div class="stats">
+      <div class="stat"><span id="statPublished">0</span><label>published today</label></div>
+      <div class="stat"><span id="statQueue">idle</span><label>queue</label></div>
+      <div class="stat"><span id="statReady">0</span><label>ready designs</label></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="connBanner" class="conn bad">⏳ Checking extension connection…
+    <span class="sub">The dashboard works in any browser for preparing designs. Publishing needs the companion extension installed in the same browser where you are logged into TeePublic.</span>
+  </div>
+
+  <!-- RESEARCH -->
+  <section class="card" id="research">
+    <h2>Research niches <span class="gen-optional">titles only — no sales data</span></h2>
+    <p class="hint">1) Type a keyword and open TeePublic search. 2) On the results page, click <strong>🔎 Collect designs on this page</strong> in the extension panel (one page at a time, manual click only — no auto-crawling). 3) Come back here: collected titles import automatically, then run AI niche analysis for original design ideas. This is titles/tags only — <strong>no sales, rank or revenue data</strong>; ideas are suggestions, not facts.</p>
+    <div class="grid2">
+      <div>
+        <label for="researchKeyword">Keyword</label>
+        <input id="researchKeyword" type="text" placeholder="e.g. funny cat, retro gaming, nurse life">
+      </div>
+      <div>
+        <label>&nbsp;</label>
+        <div class="btnrow" style="margin:0">
+          <button id="btnOpenSearch" class="btn btn-primary">🔎 Open TeePublic search</button>
+          <button id="btnImportResearch" class="btn">⬇ Import collected</button>
+        </div>
+      </div>
+    </div>
+    <p id="researchStatus" class="hint"></p>
+    <div class="btnrow">
+      <button id="btnAiNiches" class="btn btn-ai">🤖 AI niche analysis</button>
+      <button id="btnResearchCsv" class="btn btn-ghost">⬇ Export research CSV</button>
+      <button id="btnResearchClear" class="btn btn-ghost">🧹 Clear research</button>
+      <span class="hint" id="researchCount"></span>
+    </div>
+    <div id="nicheIdeas" class="gen-results"></div>
+    <div id="researchList" class="research-list"></div>
+  </section>
+
+  <!-- DESIGN GENERATOR -->
+  <section class="card gen-card" id="generator">
+    <h2>Design Generator <span class="gen-optional">optional — or add your own PNGs in step 1</span></h2>
+    <p class="hint">Generate original designs here, then send them to the queue below. Providers: <strong>Gemini, OpenAI or Grok (xAI)</strong> — all with <strong>your own API key</strong> (Settings, step 4) and all <strong>paid per image</strong> (Gemini image has no free tier, ~3–5¢/image at 1K · OpenAI varies by quality · Grok ~4–8¢/image). Keys stay in this browser only.</p>
+    <label for="genIdea">Niche / idea — what should the design show?</label>
+    <input id="genIdea" type="text" placeholder="e.g. funny cat astronaut drinking coffee, retro sunset mountain">
+    <div class="grid2">
+      <div>
+        <label for="genExactText">Exact text on the design (optional, short works best)</label>
+        <input id="genExactText" type="text" placeholder='e.g. SPACE CAT — leave empty for no text'>
+      </div>
+      <div>
+        <label for="genStyle">Style</label>
+        <select id="genStyle">
+          <option value="retro">Retro / Vintage</option>
+          <option value="funny">Funny typography</option>
+          <option value="minimalist">Minimalist</option>
+          <option value="cartoon">Cartoon / cute</option>
+          <option value="distressed">Distressed / grunge</option>
+          <option value="watercolor">Watercolor</option>
+          <option value="lineart">Line art</option>
+          <option value="custom">Custom style…</option>
+        </select>
+      </div>
+    </div>
+    <div id="genCustomStyleWrap" style="display:none">
+      <label for="genCustomStyle">Your custom style description</label>
+      <input id="genCustomStyle" type="text" placeholder="e.g. 80s synthwave neon, chrome letters">
+    </div>
+    <div class="grid3">
+      <div>
+        <label for="genProvider">Provider</label>
+        <select id="genProvider">
+          <option value="gemini">Gemini image — your key, paid</option>
+          <option value="openai">OpenAI image — your key, paid</option>
+          <option value="grok">Grok (xAI) image — your key, paid</option>
+        </select>
+      </div>
+      <div>
+        <label for="genColorMode">Design made for…</label>
+        <select id="genColorMode">
+          <option value="dark">Dark shirts (bright artwork)</option>
+          <option value="light">Light shirts (dark artwork)</option>
+        </select>
+      </div>
+      <div>
+        <label for="genCount">Variations (1–8)</label>
+        <input id="genCount" type="number" min="1" max="8" step="1" value="4">
+      </div>
+    </div>
+    <div class="grid3">
+      <div>
+        <label for="genAspect">Shape</label>
+        <select id="genAspect">
+          <option value="square">Square</option>
+          <option value="portrait">Portrait (taller)</option>
+        </select>
+      </div>
+      <div>
+        <label for="genQuality" id="genQualityLabel">Quality / resolution</label>
+        <select id="genQuality"></select>
+      </div>
+      <div>
+        <label for="genExportSize">Export size (transparent PNG)</label>
+        <select id="genExportSize">
+          <option value="5000x5500">5000×5500 — TeePublic all products</option>
+          <option value="4500x5400">4500×5400</option>
+        </select>
+      </div>
+      <div>
+        <label for="genBgTolerance">Background removal tolerance <span class="count" id="genBgToleranceVal">32</span></label>
+        <input id="genBgTolerance" type="range" min="5" max="90" step="1" value="32">
+      </div>
+    </div>
+    <div class="btnrow">
+      <label class="check"><input type="checkbox" id="genRemoveBg" checked> Remove background automatically</label>
+      <label class="check"><input type="checkbox" id="genAiMeta" checked> Run AI title/tags after adding to queue (listing provider below, step 2)</label>
+    </div>
+    <div class="btnrow">
+      <button id="btnGenRef" class="btn btn-ghost">🖼 Reference image (optional, original variation)</button>
+      <input type="file" id="genRefInput" accept="image/png,image/jpeg" hidden>
+      <span id="genRefName" class="hint"></span>
+      <button id="btnGenRefClear" class="btn btn-ghost" style="display:none">✕ Remove reference</button>
+    </div>
+    <p class="hint">Reference = inspiration only: the AI is instructed to create an <strong>original</strong> variation, never a copy. You are responsible for originality and trademarks — check spelling of any text before publishing.</p>
+    <p id="genProviderNote" class="flag"></p>
+    <div class="btnrow big">
+      <button id="btnGenerate" class="btn btn-primary">🎨 Generate designs</button>
+      <button id="btnPipeline" class="btn btn-primary">🚀 Generate + Remove BG + Listing + Send to TeePublic</button>
+      <button id="btnGenCancel" class="btn btn-danger" style="display:none">⏹ Cancel</button>
+      <button id="btnDownloadGenZip" class="btn">⬇ Download generated ZIP</button>
+      <span class="hint">Preview:</span>
+      <button class="btn btn-ghost gen-preview-btn" data-preview="checker">Checkerboard</button>
+      <button class="btn btn-ghost gen-preview-btn" data-preview="black">Black shirt</button>
+      <button class="btn btn-ghost gen-preview-btn" data-preview="white">White shirt</button>
+    </div>
+    <div class="progress" id="genProgress"><div id="genProgressBar"></div></div>
+    <p class="hint">🚀 One-click pipeline: generate → remove background → add to queue → AI listing (title/main tag/tags/description) → trademark check → send to extension &amp; start. It respects your publish mode in step 3 — <strong>Review mode still stops before Publish</strong>. Trademark-flagged designs are skipped and reported, never silently published.</p>
+    <p id="genStatus" class="hint"></p>
+    <div id="genResults" class="gen-results preview-checker"></div>
+  </section>
+
+  <!-- STEP 1 -->
+  <section class="card" id="step1">
+    <h2><span class="step">1</span> Add your designs</h2>
+    <p class="section-desc">Upload your own transparent PNGs, or generate designs above.</p>
+    <div id="dropzone" class="dropzone" tabindex="0">
+      <p class="drop-big">Drop PNG designs here</p>
+      <p>or click to choose files. Transparent PNG recommended, 5000×5500 px for all products (minimum ~1500 px wide).</p>
+      <input type="file" id="fileInput" accept="image/png,image/jpeg" multiple hidden>
+    </div>
+    <div class="btnrow">
+      <label class="check"><input type="checkbox" id="autoRemoveBg"> 🧹 Auto-remove background on upload</label>
+      <label class="check"><input type="checkbox" id="bgResize" checked> After removal: trim + pad/resize to 5000×5500</label>
+    </div>
+    <div class="grid2">
+      <div>
+        <label for="bgTolerance">Background removal tolerance <span class="count" id="bgToleranceVal">32</span></label>
+        <input id="bgTolerance" type="range" min="5" max="90" step="1" value="32">
+      </div>
+      <div>
+        <label>&nbsp;</label>
+        <button id="btnRemoveBgAll" class="btn">🧹 Remove BG — all designs</button>
+      </div>
+    </div>
+    <p class="hint">Background removal also works per design in step 2 (🧹 Remove BG, with ↩ Restore original). It is flood-fill from the corners: <strong>best on solid white/black/color backgrounds</strong> — complex photos, gradients and shadows will not cut cleanly. Preview thumbnails sit on a checkerboard so transparency is visible. Originals are kept in this browser so you can always restore.</p>
+    <p id="bgStatus" class="hint"></p>
+    <div id="addWarnings" class="warnings"></div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="card" id="step2">
+    <h2><span class="step">2</span> Listing details</h2>
+    <p class="section-desc">Title, main tag, tags and description for every design — by filename, CSV, or AI.</p>
+    <div class="grid2">
+      <div>
+        <label for="defaultTags">Default tags (added to every design)</label>
+        <input id="defaultTags" type="text" placeholder="funny, gift, retro">
+      </div>
+      <div>
+        <label for="nicheInput">Niche / keyword hint for AI (optional)</label>
+        <input id="nicheInput" type="text" placeholder="e.g. funny cat lover, retro gaming">
+      </div>
+    </div>
+    <label for="descTemplate">Description template — use {title} where the title should go</label>
+    <textarea id="descTemplate" rows="2"></textarea>
+
+    <div class="grid2">
+      <div>
+        <label for="listingProvider">AI listing provider (title / main tag / tags / description)</label>
+        <select id="listingProvider">
+          <option value="gemini">Gemini — your key (text AI, free tier)</option>
+          <option value="openai">OpenAI — your key (paid)</option>
+          <option value="grok">Grok (xAI) — your key (paid)</option>
+        </select>
+      </div>
+      <div>
+        <label>&nbsp;</label>
+        <p class="hint" id="listingProviderNote">Same API keys as the Design Generator (Settings, step 4). The AI looks at the design image where the provider supports it.</p>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button id="btnGenFilename" class="btn">✏️ Generate from filenames (no AI)</button>
+      <button id="btnApplyDefaults" class="btn">Apply defaults to all</button>
+      <button id="btnGenAiSelected" class="btn btn-ai">🤖 AI generate selected</button>
+      <button id="btnGenAiAll" class="btn btn-ai">🤖 AI generate all</button>
+    </div>
+    <p id="aiStatus" class="hint"></p>
+
+    <div class="btnrow">
+      <button id="btnCsvTemplate" class="btn btn-ghost">⬇ CSV template</button>
+      <button id="btnCsvImport" class="btn btn-ghost">⬆ Import CSV</button>
+      <input type="file" id="csvInput" accept=".csv,text/csv" hidden>
+      <button id="btnCsvExport" class="btn btn-ghost">⬇ Export queue CSV</button>
+      <label class="check"><input type="checkbox" id="selectAll"> Select all</label>
+    </div>
+    <p class="hint">CSV columns: filename, title, description, main_tag, tags (tags separated by |). Rows are matched to designs by filename.</p>
+    <h3>Default products &amp; color (apply to all)</h3>
+    <p class="hint">Per design you can change these in its card below. The extension sets product toggles + default color <strong>best effort</strong> by label on the TeePublic form — if a toggle is not found it is logged and left at TeePublic defaults, never fatal.</p>
+    <div id="defaultProducts" class="product-grid"></div>
+    <div class="grid2">
+      <div>
+        <label for="defaultColor">Default color</label>
+        <select id="defaultColor">
+          <option value="auto">Auto (by design color mode)</option>
+          <option>Black</option><option>White</option><option>Navy</option>
+          <option>Heather Grey</option><option>Red</option><option>Forest</option>
+        </select>
+      </div>
+      <div>
+        <label>&nbsp;</label>
+        <div class="btnrow" style="margin:0">
+          <button id="btnApplyProducts" class="btn">Apply products + color to all</button>
+          <button id="btnDownloadQueueZip" class="btn">⬇ Download all designs ZIP</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="designsEmpty" class="empty">No designs yet — add some in step 1.</div>
+    <div id="designsList"></div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section class="card" id="step3">
+    <h2><span class="step">3</span> Review &amp; publish settings</h2>
+    <p class="section-desc">Choose how the extension publishes, then send the queue to TeePublic.</p>
+    <fieldset class="modes">
+      <legend>Publish mode</legend>
+      <label class="mode"><input type="radio" name="mode" id="modeReview" value="review" checked>
+        <span><strong>✋ Review mode (recommended)</strong><br>Fill the form, stop before Publish. You check and publish.</span></label>
+      <label class="mode"><input type="radio" name="mode" id="modeAuto" value="auto">
+        <span><strong>🚀 Auto-publish</strong><br>Fill and click Publish automatically, one design after another.</span></label>
+      <label class="mode"><input type="radio" name="mode" id="modeSave" value="save">
+        <span><strong>💾 Save for later</strong><br>Fill and click “Save for Later” (draft on TeePublic).</span></label>
+    </fieldset>
+
+    <div class="grid3">
+      <div>
+        <label for="delayInput">Delay between designs (seconds, min 20)</label>
+        <input id="delayInput" type="number" min="20" step="5">
+      </div>
+      <div>
+        <label for="dailyCapInput">Daily cap warning (published/day)</label>
+        <input id="dailyCapInput" type="number" min="1" step="1">
+      </div>
+      <div>
+        <label for="uploadUrlInput">TeePublic upload page URL</label>
+        <input id="uploadUrlInput" type="url">
+      </div>
+    </div>
+    <div class="grid2">
+      <div>
+        <label for="maxRetriesInput">Auto-retry failed designs (0–3, before Publish only)</label>
+        <input id="maxRetriesInput" type="number" min="0" max="3" step="1">
+      </div>
+      <div>
+        <label>&nbsp;</label>
+        <p class="hint">Retries only form/file/fill failures <strong>before</strong> the Publish click (15s, then 30s backoff). After Publish is clicked it <strong>never</strong> auto-retries — that could duplicate a listing.</p>
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" id="includeFlagged"> Include trademark-flagged designs anyway (default: skip them)</label>
+
+    <div class="btnrow big sticky-actions">
+      <button id="btnListAll" class="btn btn-primary">🚀 List all ready on TeePublic</button>
+      <button id="btnStart" class="btn">▶ Send to extension &amp; start queue</button>
+      <button id="btnPause" class="btn">⏸ Pause</button>
+      <button id="btnResume" class="btn">▶ Resume</button>
+      <button id="btnStop" class="btn btn-danger">⏹ Stop</button>
+    </div>
+    <div class="progress" id="sendProgress"><div id="sendProgressBar"></div></div>
+    <p id="queueStatus" class="hint"></p>
+    <p class="hint">First test: 1 design, Review mode. Start sends the designs to the extension, which opens TeePublic in a new tab — log in there if needed, go to <strong>Upload Art</strong>, and the queue continues by itself when the upload form appears. Keep that tab open.</p>
+  </section>
+
+
+  <!-- PROFILES -->
+  <section class="card" id="profiles">
+    <h2>Account profiles <span class="gen-optional">store name only — never passwords</span></h2>
+    <p class="hint">Track your TeePublic store(s): status, notes and published-per-day counter with cap warning. <strong>Never store TeePublic passwords here</strong> — there is no password field on purpose; login stays in your browser.</p>
+    <div class="grid3">
+      <div>
+        <label for="profileName">Store name</label>
+        <input id="profileName" type="text" placeholder="e.g. MedDesigns">
+      </div>
+      <div>
+        <label for="profileStatus">Status</label>
+        <select id="profileStatus"><option value="active">Active</option><option value="closed">Closed</option></select>
+      </div>
+      <div>
+        <label for="profileNotes">Notes</label>
+        <input id="profileNotes" type="text" placeholder="optional">
+      </div>
+    </div>
+    <div class="btnrow">
+      <button id="btnAddProfile" class="btn btn-primary">➕ Add profile</button>
+      <button id="btnProfilesCsv" class="btn btn-ghost">⬇ Export profiles CSV</button>
+      <span id="profileStatusMsg" class="hint"></span>
+    </div>
+    <label for="activeProfile">Active profile (queue publishes count toward it)</label>
+    <select id="activeProfile"><option value="">— none —</option></select>
+    <div id="profilesList" class="research-list"></div>
+  </section>
+
+  <!-- STEP 4 -->
+  <section class="card" id="step4">
+    <h2><span class="step">4</span> Queue, logs &amp; settings</h2>
+    <p class="section-desc">Live queue progress, backups, and your API keys.</p>
+    <ul id="logList" class="log"></ul>
+    <div class="btnrow">
+      <button id="btnClearDone" class="btn btn-ghost">🧹 Clear published / skipped / error</button>
+      <button id="btnBackupExport" class="btn btn-ghost">⬇ Backup metadata JSON</button>
+      <button id="btnBackupImport" class="btn btn-ghost">⬆ Restore metadata JSON</button>
+      <input type="file" id="backupInput" accept=".json,application/json" hidden>
+    </div>
+    <p class="hint">Backup contains listing metadata + settings (not the design files, not your API key). Design files stay in this browser.</p>
+
+    <h3 id="settings">Settings</h3>
+    <div class="grid2">
+      <div>
+        <label for="geminiKey">Gemini API key (your own, aistudio.google.com — text AI has a free tier, image generation is paid)</label>
+        <input id="geminiKey" type="password" autocomplete="off" placeholder="AIza…">
+      </div>
+      <div>
+        <label for="geminiModel">Gemini model (titles/tags)</label>
+        <input id="geminiModel" type="text">
+      </div>
+      <div>
+        <label for="geminiImageModel">Gemini IMAGE model (Design Generator, paid)</label>
+        <input id="geminiImageModel" type="text">
+      </div>
+    </div>
+    <div class="grid2">
+      <div>
+        <label for="openaiKey">OpenAI API key (design + listing, paid)</label>
+        <input id="openaiKey" type="password" autocomplete="off" placeholder="sk-…">
+      </div>
+      <div>
+        <label for="openaiImageModel">OpenAI IMAGE model</label>
+        <input id="openaiImageModel" type="text">
+      </div>
+      <div>
+        <label for="grokKey">Grok (xAI) API key (design ~4–8¢/image + listing)</label>
+        <input id="grokKey" type="password" autocomplete="off" placeholder="xai-…">
+      </div>
+      <div>
+        <label for="grokImageModel">Grok IMAGE model</label>
+        <input id="grokImageModel" type="text">
+      </div>
+      <div>
+        <label for="openaiChatModel">OpenAI LISTING model (title/tags)</label>
+        <input id="openaiChatModel" type="text">
+      </div>
+      <div>
+        <label for="grokChatModel">Grok LISTING model (title/tags)</label>
+        <input id="grokChatModel" type="text">
+      </div>
+    </div>
+    <p class="hint">All API keys stay in this browser's localStorage and are sent only to their own provider — never to the extension. Use restricted / spend-limited keys where the provider allows it.</p>
+    <label for="searchUrlTemplate">Research search URL template ({q} = keyword)</label>
+    <input id="searchUrlTemplate" type="url">
+    <label for="bannedWords">Extra banned words for trademark check (comma separated)</label>
+    <input id="bannedWords" type="text" placeholder="e.g. my competitor brand, risky phrase">
+    <div class="btnrow">
+      <button id="btnSaveSettings" class="btn btn-primary">💾 Save settings</button>
+      <span id="settingsStatus" class="hint"></span>
+    </div>
+    <p class="hint">Trademark check is a helper with a built-in risky-terms list — it is <strong>not</strong> a legal guarantee. You are responsible for what you publish.</p>
+  </section>
+
+  <footer class="foot">
+    <p>100% local: no server, no subscription, no tokens, no password stored. Automation always carries some risk on your TeePublic account — respect the daily upload cap (~25/24h apprentice, ~50 artisan) and use Review mode until you trust it. PC browser only (Chrome / Edge / Brave / Opera, Firefox experimental).</p>
+  </footer>
+</main>
+</div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/lib.js"></script>
+<script src="js/db.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>

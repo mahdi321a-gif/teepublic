@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TeePublic Automation</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<h1 id="brandTitle">TeePublic Automation</h1>
+<p id="statusLine" class="status">Loading…</p>
+<p id="countsLine" class="sub"></p>
+<div class="row">
+  <button id="btnPause" class="btn">⏸ Pause</button>
+  <button id="btnResume" class="btn">▶ Resume</button>
+  <button id="btnStop" class="btn danger">⏹ Stop</button>
+</div>
+<label for="dashboardUrl">Dashboard URL</label>
+<input id="dashboardUrl" type="url" placeholder="https://your-dashboard.netlify.app">
+<div class="row">
+  <button id="btnOpenDashboard" class="btn primary">Open dashboard</button>
+  <button id="btnSaveUrl" class="btn">Save URL</button>
+</div>
+<p class="hint">Prepare designs in the web dashboard, publish from here in your logged-in TeePublic browser.</p>
+<script src="js/config.js"></script>
+<script src="js/lib.js"></script>
+<script src="js/api.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

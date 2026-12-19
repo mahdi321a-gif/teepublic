@@ -1,0 +1,12 @@
+body{width:320px;margin:0;padding:16px;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#1c2430;font-size:14px}
+h1{font-size:17px;margin:0 0 8px}
+.status{font-weight:700;margin:0 0 2px}
+.sub{color:#5b6675;margin:0 0 12px}
+.row{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
+.btn{appearance:none;border:1.5px solid #d7dee8;background:#fff;border-radius:9px;padding:8px 13px;font-weight:600;cursor:pointer;font-size:14px}
+.btn:hover{background:#fff4ec}
+.btn.primary{background:#e8590c;border-color:#e8590c;color:#fff}
+.btn.danger{color:#c92a2a}
+label{display:block;font-weight:600;margin:12px 0 5px}
+input{width:100%;box-sizing:border-box;padding:10px;border:1.5px solid #d7dee8;border-radius:9px;font-size:14px}
+.hint{color:#5b6675;font-size:12.5px}
