@@ -1,0 +1,3252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TeePublic Automation</title>
+<style>
+/* TeePublic Automation dashboard — professional SaaS theme (v1.3.1)
+   Clear first: navy sidebar, light workspace, one orange accent.
+   System fonts only, no external assets (deploy-proof single file). */
+:root{
+  --navy:#0f172a; --navy-2:#1e293b; --navy-3:#334155;
+  --accent:#ea580c; --accent-dark:#c2410c; --accent-soft:#fff3ea;
+  --ink:#0f172a; --body:#334155; --muted:#64748b;
+  --line:#e2e8f0; --line-strong:#cbd5e1;
+  --bg:#f6f7f9; --card:#fff; --panel:#f8fafc;
+  --ok:#15803d; --ok-bg:#f0fdf4; --ok-line:#bbf7d0;
+  --warn:#b45309; --warn-bg:#fffbeb; --warn-line:#fde68a;
+  --err:#b91c1c; --err-bg:#fef2f2; --err-line:#fecaca;
+  --radius:14px; --radius-sm:10px;
+  --shadow:0 1px 2px rgba(15,23,42,.05),0 4px 16px rgba(15,23,42,.04);
+  --focus:0 0 0 3px rgba(234,88,12,.22);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--body);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+::selection{background:#fed7aa}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:8px;border:2px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:#94a3b8}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- app shell: sidebar + main ---------- */
+.app-shell{display:flex;min-height:100vh;align-items:stretch}
+.sidebar{position:sticky;top:0;height:100vh;width:248px;flex:none;
+  display:flex;flex-direction:column;gap:22px;padding:24px 16px 18px;
+  background:var(--navy);color:#e2e8f0;overflow-y:auto}
+.side-brand{display:flex;align-items:center;gap:12px;padding:2px 6px}
+.brand-mark{width:42px;height:42px;flex:none;display:flex;align-items:center;justify-content:center;
+  background:var(--accent);color:#fff;font-weight:800;font-size:16px;letter-spacing:.5px;border-radius:11px}
+.side-brand-name{color:#fff;font-weight:700;font-size:15.5px;line-height:1.25}
+.side-brand-sub{color:#94a3b8;font-size:12.5px;margin-top:1px}
+.side-nav{display:flex;flex-direction:column;gap:2px}
+.side-nav a{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:9px;
+  color:#cbd5e1;text-decoration:none;font-size:14.5px;font-weight:550;transition:background .15s,color .15s}
+.side-nav a:hover{background:var(--navy-2);color:#fff}
+.side-nav a:focus-visible{outline-color:#fb923c}
+.nav-ico{width:22px;flex:none;text-align:center;color:#fb923c;font-size:14px}
+.nav-num{width:22px;height:22px;flex:none;display:inline-flex;align-items:center;justify-content:center;
+  border-radius:50%;background:var(--navy-3);color:#e2e8f0;font-size:12px;font-weight:700}
+.side-nav a:hover .nav-num{background:var(--accent);color:#fff}
+.side-status{margin-top:auto;display:flex;align-items:center;gap:9px;
+  background:var(--navy-2);border:1px solid var(--navy-3);border-radius:10px;
+  padding:10px 12px;font-size:13px;font-weight:600;color:#e2e8f0}
+.status-dot{width:9px;height:9px;flex:none;border-radius:50%;background:#f59e0b}
+.side-status.ok .status-dot{background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.25)}
+.side-status.bad .status-dot{background:#f87171;box-shadow:0 0 0 3px rgba(248,113,113,.22)}
+.side-foot{color:#64748b;font-size:12px;line-height:1.6;padding:0 6px}
+.main-col{flex:1;min-width:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+
+/* ---------- topbar ---------- */
+.topbar{background:#fff;border-bottom:1px solid var(--line);padding:20px 0 18px}
+.topbar-inner{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:center}
+h1{margin:0;font-size:28px;line-height:1.15;color:var(--ink);letter-spacing:-.02em}
+.tagline{margin:4px 0 0;color:var(--muted);font-size:14px}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 18px;text-align:center;min-width:104px}
+.stat span{display:block;font-size:20px;font-weight:750;color:var(--ink);line-height:1.25}
+.stat label{display:block;margin:0;font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+
+/* ---------- cards & headings ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:26px 28px;margin:22px 0;scroll-margin-top:18px}
+h2{margin:0 0 6px;font-size:19px;line-height:1.3;color:var(--ink);letter-spacing:-.01em;
+  display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+h3{margin:26px 0 10px;font-size:16px;color:var(--ink);scroll-margin-top:18px}
+.section-desc{margin:0 0 14px;color:var(--muted);font-size:14px}
+.step{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;flex:none;
+  border-radius:50%;background:var(--accent);color:#fff;font-size:14.5px;font-weight:750}
+.gen-optional{font-size:12.5px;color:var(--muted);font-weight:550;background:var(--panel);
+  border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.hint{color:var(--muted);font-size:13.5px}
+.card>.hint:first-of-type{margin-top:8px}
+.foot{color:var(--muted);font-size:13px;padding:4px 2px 36px}
+.empty{border:1.5px dashed var(--line-strong);border-radius:12px;padding:26px;text-align:center;color:var(--muted);margin-top:16px;background:var(--panel)}
+.warnings p{margin:8px 0;color:var(--warn);font-weight:600}
+
+/* ---------- connection status bar ---------- */
+.conn{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;
+  border:1px solid var(--line);border-left:4px solid #f59e0b;background:#fff;
+  border-radius:12px;padding:13px 16px;margin:22px 0 0;font-weight:650;color:var(--ink);box-shadow:var(--shadow)}
+.conn.ok{border-left-color:#22c55e}
+.conn.bad{border-left-color:#f59e0b}
+.conn .sub{flex-basis:100%;font-weight:400;font-size:13.5px;color:var(--muted)}
+
+/* ---------- forms ---------- */
+label{display:block;font-weight:600;font-size:13.5px;color:var(--ink);margin:14px 0 6px}
+input[type=text],input[type=number],input[type=url],input[type=password],textarea,select{
+  width:100%;min-height:42px;padding:10px 12px;border:1.5px solid var(--line-strong);
+  border-radius:var(--radius-sm);font-size:15px;font-family:inherit;background:#fff;color:var(--ink);
+  transition:border-color .15s,box-shadow .15s}
+textarea{min-height:0;resize:vertical;line-height:1.5}
+input::placeholder,textarea::placeholder{color:#94a3b8}
+input:hover,textarea:hover,select:hover{border-color:#94a3b8}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:var(--focus)}
+input[type=range]{width:100%;accent-color:var(--accent);height:42px;margin:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 18px}
+.check{display:inline-flex;align-items:center;gap:9px;font-weight:550;font-size:14px;color:var(--body);cursor:pointer;margin:6px 0}
+.check input{width:18px;height:18px;flex:none;accent-color:var(--accent);cursor:pointer}
+.count{font-weight:500;color:var(--muted);font-size:12px}
+.modes{border:1px solid var(--line);border-radius:12px;padding:8px 16px 12px;margin:14px 0 4px;background:var(--panel)}
+.modes legend{font-weight:700;color:var(--ink);padding:0 6px;font-size:13.5px}
+.mode{display:flex;gap:11px;align-items:flex-start;padding:10px 8px;cursor:pointer;font-weight:400;
+  border-radius:9px;margin:0}
+.mode:hover{background:#fff}
+.mode input{width:19px;height:19px;margin-top:2px;accent-color:var(--accent);flex:none;cursor:pointer}
+.mode strong{color:var(--ink)}
+
+/* ---------- buttons ---------- */
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 4px;align-items:center}
+.btn{appearance:none;border:1.5px solid var(--line-strong);background:#fff;color:var(--ink);
+  border-radius:var(--radius-sm);padding:10px 16px;min-height:42px;font-size:14.5px;font-weight:600;
+  font-family:inherit;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.btn:hover{background:var(--panel);border-color:#94a3b8}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-dark);border-color:var(--accent-dark)}
+.btn-ai{border-color:#fdba74;color:var(--accent-dark);background:var(--accent-soft)}
+.btn-ai:hover{background:#ffedd5;border-color:var(--accent)}
+.btn-danger{color:var(--err);border-color:var(--err-line);background:#fff}
+.btn-danger:hover{background:var(--err-bg);border-color:#fca5a5}
+.btn-ghost{font-weight:550;color:var(--body)}
+.btnrow.big .btn{padding:12px 20px;font-size:15px;min-height:46px}
+.sticky-actions{position:sticky;bottom:14px;z-index:5;background:rgba(255,255,255,.96);
+  border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(15,23,42,.12);
+  padding:12px;margin-top:18px}
+
+/* ---------- dropzone / progress ---------- */
+.dropzone{border:2px dashed var(--line-strong);border-radius:var(--radius);padding:38px 20px;
+  text-align:center;cursor:pointer;background:var(--panel);transition:border-color .15s,background .15s}
+.dropzone:hover,.dropzone:focus-visible{border-color:var(--accent);background:var(--accent-soft);outline:none}
+.dropzone.drag{border-color:var(--accent);background:#ffedd5}
+.drop-big{font-size:19px;font-weight:700;color:var(--ink);margin:0 0 4px}
+.dropzone p{margin:0;color:var(--muted);font-size:14px}
+.progress{height:10px;background:#eef2f7;border-radius:999px;overflow:hidden;margin:14px 0;display:none}
+.progress>div{height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .25s}
+
+/* ---------- design queue cards ---------- */
+.design{display:grid;grid-template-columns:168px 1fr;gap:20px;border:1px solid var(--line);
+  border-radius:var(--radius);padding:18px;margin:16px 0;background:#fff}
+.design .thumb{width:168px;height:168px;object-fit:contain;border:1px solid var(--line);border-radius:11px;
+  background:repeating-conic-gradient(#e8edf3 0 25%,#fff 0 50%) 0 0/18px 18px}
+.design .fname{font-size:12.5px;color:var(--muted);word-break:break-all;margin-top:8px}
+.design label{margin-top:11px}
+.design .row2{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+.design .products,.design .bg-controls{border-top:1px solid var(--line);margin-top:14px;padding-top:6px}
+.design .bg-controls input[type=range]{height:34px}
+.design .bg-note{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.badge{display:inline-flex;align-items:center;border-radius:999px;padding:2px 11px;
+  font-size:12px;font-weight:700;background:#eef2f7;color:var(--body);text-transform:capitalize}
+.badge.ready,.badge.queued{background:#ffedd5;color:var(--accent-dark)}
+.badge.published,.badge.bg{background:#dcfce7;color:var(--ok)}
+.badge.error{background:#fee2e2;color:var(--err)}
+.badge.uploading{background:#dbeafe;color:#1d4ed8}
+.badge.draft{background:#eef2f7;color:var(--muted)}
+.badge.skipped{background:#fef3c7;color:var(--warn)}
+.badge.attempt{background:#ffedd5;color:var(--accent-dark)}
+.badge.mature-ai{background:#f3e8ff;color:#7e22ce;text-transform:none}
+.flag{background:var(--warn-bg);border:1px solid var(--warn-line);color:#92400e;
+  border-radius:9px;padding:8px 11px;font-size:13px;margin:9px 0}
+.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:2px 14px;margin:6px 0}
+.product-grid label.check{margin:5px 0;font-size:14px}
+
+/* ---------- design generator / research results ---------- */
+.gen-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(218px,1fr));gap:16px;margin-top:16px}
+.gen-result,.idea-card{border:1px solid var(--line);border-radius:var(--radius);padding:14px;background:#fff;
+  box-shadow:var(--shadow)}
+.gen-result img{width:100%;aspect-ratio:1;object-fit:contain;border:1px solid var(--line);border-radius:10px}
+.gen-results.preview-checker .gen-result img{background:repeating-conic-gradient(#e8edf3 0 25%,#fff 0 50%) 0 0/18px 18px}
+.gen-results.preview-black .gen-result img{background:#111827}
+.gen-results.preview-white .gen-result img{background:#fff}
+.gen-result .gen-meta{font-size:12.5px;color:var(--muted);margin:9px 0 2px;word-break:break-word}
+.gen-result .btnrow{margin-top:9px;gap:8px}
+.gen-result .btn{padding:8px 12px;min-height:38px;font-size:13.5px}
+.gen-result label.check{font-size:13.5px;margin-top:9px}
+.gen-result input[type=range]{height:30px}
+.idea-card h4{margin:0 0 6px;font-size:15px;color:var(--ink)}
+.idea-card p{margin:6px 0;font-size:13.5px}
+.idea-card .prompt{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px 10px}
+
+/* ---------- lists: research / profiles / logs ---------- */
+.research-list{margin-top:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.research-list:empty{border:none}
+.research-item{display:flex;gap:10px;align-items:baseline;padding:10px 14px;font-size:14px;background:#fff}
+.research-item:nth-child(even){background:var(--panel)}
+.research-item+.research-item{border-top:1px solid var(--line)}
+.research-item a{color:var(--accent-dark);font-weight:600;text-decoration:none}
+.research-item a:hover{text-decoration:underline}
+.research-item .meta{color:var(--muted);font-size:12.5px}
+.research-item .spacer{flex:1}
+.research-item .btn{padding:5px 11px;min-height:32px;font-size:13px}
+.log{list-style:none;padding:14px 16px;margin:14px 0 4px;max-height:260px;overflow-y:auto;
+  background:var(--navy);border-radius:12px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.65;color:#cbd5e1}
+.log li{padding:2px 0;border-bottom:1px solid rgba(148,163,184,.14);word-break:break-word}
+.log li:last-child{border-bottom:none}
+.log li.hint{color:#94a3b8;font-family:inherit}
+
+/* ---------- responsive: sidebar becomes top bar ---------- */
+@media(max-width:960px){
+  .app-shell{flex-direction:column}
+  .sidebar{position:static;width:100%;height:auto;padding:14px 16px 12px;gap:12px;overflow:visible}
+  .side-nav{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;
+    scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+  .side-nav a{flex:none;padding:8px 11px}
+  .side-status{margin-top:0}
+  .side-foot{display:none}
+  .wrap{padding:0 16px}
+  .card{padding:20px 18px;margin:16px 0}
+  h1{font-size:24px}
+}
+@media(max-width:760px){
+  .grid2,.grid3{grid-template-columns:1fr}
+  .stats{width:100%}
+  .stat{flex:1;min-width:0;padding:8px 8px}
+}
+@media(max-width:640px){
+  .design{grid-template-columns:1fr}
+  .design .thumb{width:100%;height:200px}
+  .design .row2{grid-template-columns:1fr}
+  .btnrow.big .btn{flex:1 1 auto}
+}
+
+</style>
+</head>
+<body>
+<div class="app-shell">
+<aside class="sidebar" aria-label="Dashboard navigation">
+  <div class="side-brand">
+    <div class="brand-mark" aria-hidden="true">TP</div>
+    <div class="side-brand-text">
+      <div id="brandTitle" class="side-brand-name">TeePublic Automation</div>
+      <div class="side-brand-sub">POD listing studio</div>
+    </div>
+  </div>
+  <nav class="side-nav">
+    <a href="#generator"><span class="nav-ico" aria-hidden="true">✦</span>Design Generator</a>
+    <a href="#research"><span class="nav-ico" aria-hidden="true">◎</span>Research niches</a>
+    <a href="#step1"><span class="nav-num">1</span>Add designs</a>
+    <a href="#step2"><span class="nav-num">2</span>Listing details</a>
+    <a href="#step3"><span class="nav-num">3</span>Review &amp; publish</a>
+    <a href="#step4"><span class="nav-num">4</span>Queue &amp; logs</a>
+    <a href="#profiles"><span class="nav-ico" aria-hidden="true">◉</span>Account profiles</a>
+    <a href="#settings"><span class="nav-ico" aria-hidden="true">⚙</span>Settings</a>
+  </nav>
+  <div class="side-status" id="connPill"><span class="status-dot" aria-hidden="true"></span><span id="connPillText">Checking extension…</span></div>
+  <div class="side-foot"><span id="versionLabel">v1.3.1</span> · 100% local<br>No subscription · No tokens</div>
+</aside>
+<div class="main-col">
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div>
+      <h1>Dashboard</h1>
+      <p id="brandTagline" class="tagline"></p>
+    </div>
+    <div class="stats">
+      <div class="stat"><span id="statPublished">0</span><label>published today</label></div>
+      <div class="stat"><span id="statQueue">idle</span><label>queue</label></div>
+      <div class="stat"><span id="statReady">0</span><label>ready designs</label></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="connBanner" class="conn bad">⏳ Checking extension connection…
+    <span class="sub">The dashboard works in any browser for preparing designs. Publishing needs the companion extension installed in the same browser where you are logged into TeePublic.</span>
+  </div>
+
+  <!-- RESEARCH -->
+  <section class="card" id="research">
+    <h2>Research niches <span class="gen-optional">titles only — no sales data</span></h2>
+    <p class="hint">1) Type a keyword and open TeePublic search. 2) On the results page, click <strong>🔎 Collect designs on this page</strong> in the extension panel (one page at a time, manual click only — no auto-crawling). 3) Come back here: collected titles import automatically, then run AI niche analysis for original design ideas. This is titles/tags only — <strong>no sales, rank or revenue data</strong>; ideas are suggestions, not facts.</p>
+    <div class="grid2">
+      <div>
+        <label for="researchKeyword">Keyword</label>
+        <input id="researchKeyword" type="text" placeholder="e.g. funny cat, retro gaming, nurse life">
+      </div>
+      <div>
+        <label>&nbsp;</label>
+        <div class="btnrow" style="margin:0">
+          <button id="btnOpenSearch" class="btn btn-primary">🔎 Open TeePublic search</button>
+          <button id="btnImportResearch" class="btn">⬇ Import collected</button>
+        </div>
+      </div>
+    </div>
+    <p id="researchStatus" class="hint"></p>
+    <div class="btnrow">
+      <button id="btnAiNiches" class="btn btn-ai">🤖 AI niche analysis</button>
+      <button id="btnResearchCsv" class="btn btn-ghost">⬇ Export research CSV</button>
+      <button id="btnResearchClear" class="btn btn-ghost">🧹 Clear research</button>
+      <span class="hint" id="researchCount"></span>
+    </div>
+    <div id="nicheIdeas" class="gen-results"></div>
+    <div id="researchList" class="research-list"></div>
+  </section>
+
+  <!-- DESIGN GENERATOR -->
+  <section class="card gen-card" id="generator">
+    <h2>Design Generator <span class="gen-optional">optional — or add your own PNGs in step 1</span></h2>
+    <p class="hint">Generate original designs here, then send them to the queue below. Providers: <strong>Gemini, OpenAI or Grok (xAI)</strong> — all with <strong>your own API key</strong> (Settings, step 4) and all <strong>paid per image</strong> (Gemini image has no free tier, ~3–5¢/image at 1K · OpenAI varies by quality · Grok ~4–8¢/image). Keys stay in this browser only.</p>
+    <label for="genIdea">Niche / idea — what should the design show?</label>
+    <input id="genIdea" type="text" placeholder="e.g. funny cat astronaut drinking coffee, retro sunset mountain">
+    <div class="grid2">
+      <div>
+        <label for="genExactText">Exact text on the design (optional, short works best)</label>
+        <input id="genExactText" type="text" placeholder='e.g. SPACE CAT — leave empty for no text'>
+      </div>
+      <div>
+        <label for="genStyle">Style</label>
+        <select id="genStyle">
+          <option value="retro">Retro / Vintage</option>
+          <option value="funny">Funny typography</option>
+          <option value="minimalist">Minimalist</option>
+          <option value="cartoon">Cartoon / cute</option>
+          <option value="distressed">Distressed / grunge</option>
+          <option value="watercolor">Watercolor</option>
+          <option value="lineart">Line art</option>
+          <option value="custom">Custom style…</option>
+        </select>
+      </div>
+    </div>
+    <div id="genCustomStyleWrap" style="display:none">
+      <label for="genCustomStyle">Your custom style description</label>
+      <input id="genCustomStyle" type="text" placeholder="e.g. 80s synthwave neon, chrome letters">
+    </div>
+    <div class="grid3">
+      <div>
+        <label for="genProvider">Provider</label>
+        <select id="genProvider">
+          <option value="gemini">Gemini image — your key, paid</option>
+          <option value="openai">OpenAI image — your key, paid</option>
+          <option value="grok">Grok (xAI) image — your key, paid</option>
+        </select>
+      </div>
+      <div>
+        <label for="genColorMode">Design made for…</label>
+        <select id="genColorMode">
+          <option value="dark">Dark shirts (bright artwork)</option>
+          <option value="light">Light shirts (dark artwork)</option>
+        </select>
+      </div>
+      <div>
+        <label for="genCount">Variations (1–8)</label>
+        <input id="genCount" type="number" min="1" max="8" step="1" value="4">
+      </div>
+    </div>
+    <div class="grid3">
+      <div>
+        <label for="genAspect">Shape</label>
+        <select id="genAspect">
+          <option value="square">Square</option>
+          <option value="portrait">Portrait (taller)</option>
+        </select>
+      </div>
+      <div>
+        <label for="genQuality" id="genQualityLabel">Quality / resolution</label>
+        <select id="genQuality"></select>
+      </div>
+      <div>
+        <label for="genExportSize">Export size (transparent PNG)</label>
+        <select id="genExportSize">
+          <option value="5000x5500">5000×5500 — TeePublic all products</option>
+          <option value="4500x5400">4500×5400</option>
+        </select>
+      </div>
+      <div>
+        <label for="genBgTolerance">Background removal tolerance <span class="count" id="genBgToleranceVal">32</span></label>
+        <input id="genBgTolerance" type="range" min="5" max="90" step="1" value="32">
+      </div>
+    </div>
+    <div class="btnrow">
+      <label class="check"><input type="checkbox" id="genRemoveBg" checked> Remove background automatically</label>
+      <label class="check"><input type="checkbox" id="genAiMeta" checked> Run AI title/tags after adding to queue (listing provider below, step 2)</label>
+    </div>
+    <div class="btnrow">
+      <button id="btnGenRef" class="btn btn-ghost">🖼 Reference image (optional, original variation)</button>
+      <input type="file" id="genRefInput" accept="image/png,image/jpeg" hidden>
+      <span id="genRefName" class="hint"></span>
+      <button id="btnGenRefClear" class="btn btn-ghost" style="display:none">✕ Remove reference</button>
+    </div>
+    <p class="hint">Reference = inspiration only: the AI is instructed to create an <strong>original</strong> variation, never a copy. You are responsible for originality and trademarks — check spelling of any text before publishing.</p>
+    <p id="genProviderNote" class="flag"></p>
+    <div class="btnrow big">
+      <button id="btnGenerate" class="btn btn-primary">🎨 Generate designs</button>
+      <button id="btnPipeline" class="btn btn-primary">🚀 Generate + Remove BG + Listing + Send to TeePublic</button>
+      <button id="btnGenCancel" class="btn btn-danger" style="display:none">⏹ Cancel</button>
+      <button id="btnDownloadGenZip" class="btn">⬇ Download generated ZIP</button>
+      <span class="hint">Preview:</span>
+      <button class="btn btn-ghost gen-preview-btn" data-preview="checker">Checkerboard</button>
+      <button class="btn btn-ghost gen-preview-btn" data-preview="black">Black shirt</button>
+      <button class="btn btn-ghost gen-preview-btn" data-preview="white">White shirt</button>
+    </div>
+    <div class="progress" id="genProgress"><div id="genProgressBar"></div></div>
+    <p class="hint">🚀 One-click pipeline: generate → remove background → add to queue → AI listing (title/main tag/tags/description) → trademark check → send to extension &amp; start. It respects your publish mode in step 3 — <strong>Review mode still stops before Publish</strong>. Trademark-flagged designs are skipped and reported, never silently published.</p>
+    <p id="genStatus" class="hint"></p>
+    <div id="genResults" class="gen-results preview-checker"></div>
+  </section>
+
+  <!-- STEP 1 -->
+  <section class="card" id="step1">
+    <h2><span class="step">1</span> Add your designs</h2>
+    <p class="section-desc">Upload your own transparent PNGs, or generate designs above.</p>
+    <div id="dropzone" class="dropzone" tabindex="0">
+      <p class="drop-big">Drop PNG designs here</p>
+      <p>or click to choose files. Transparent PNG recommended, 5000×5500 px for all products (minimum ~1500 px wide).</p>
+      <input type="file" id="fileInput" accept="image/png,image/jpeg" multiple hidden>
+    </div>
+    <div class="btnrow">
+      <label class="check"><input type="checkbox" id="autoRemoveBg"> 🧹 Auto-remove background on upload</label>
+      <label class="check"><input type="checkbox" id="bgResize" checked> After removal: trim + pad/resize to 5000×5500</label>
+    </div>
+    <div class="grid2">
+      <div>
+        <label for="bgTolerance">Background removal tolerance <span class="count" id="bgToleranceVal">32</span></label>
+        <input id="bgTolerance" type="range" min="5" max="90" step="1" value="32">
+      </div>
+      <div>
+        <label>&nbsp;</label>
+        <button id="btnRemoveBgAll" class="btn">🧹 Remove BG — all designs</button>
+      </div>
+    </div>
+    <p class="hint">Background removal also works per design in step 2 (🧹 Remove BG, with ↩ Restore original). It is flood-fill from the corners: <strong>best on solid white/black/color backgrounds</strong> — complex photos, gradients and shadows will not cut cleanly. Preview thumbnails sit on a checkerboard so transparency is visible. Originals are kept in this browser so you can always restore.</p>
+    <p id="bgStatus" class="hint"></p>
+    <div id="addWarnings" class="warnings"></div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="card" id="step2">
+    <h2><span class="step">2</span> Listing details</h2>
+    <p class="section-desc">Title, main tag, tags and description for every design — by filename, CSV, or AI.</p>
+    <div class="grid2">
+      <div>
+        <label for="defaultTags">Default tags (added to every design)</label>
+        <input id="defaultTags" type="text" placeholder="funny, gift, retro">
+      </div>
+      <div>
+        <label for="nicheInput">Niche / keyword hint for AI (optional)</label>
+        <input id="nicheInput" type="text" placeholder="e.g. funny cat lover, retro gaming">
+      </div>
+    </div>
+    <label for="descTemplate">Description template — use {title} where the title should go</label>
+    <textarea id="descTemplate" rows="2"></textarea>
+
+    <div class="grid2">
+      <div>
+        <label for="listingProvider">AI listing provider (title / main tag / tags / description)</label>
+        <select id="listingProvider">
+          <option value="gemini">Gemini — your key (text AI, free tier)</option>
+          <option value="openai">OpenAI — your key (paid)</option>
+          <option value="grok">Grok (xAI) — your key (paid)</option>
+        </select>
+      </div>
+      <div>
+        <label>&nbsp;</label>
+        <p class="hint" id="listingProviderNote">Same API keys as the Design Generator (Settings, step 4). The AI looks at the design image where the provider supports it.</p>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button id="btnGenFilename" class="btn">✏️ Generate from filenames (no AI)</button>
+      <button id="btnApplyDefaults" class="btn">Apply defaults to all</button>
+      <button id="btnGenAiSelected" class="btn btn-ai">🤖 AI generate selected</button>
+      <button id="btnGenAiAll" class="btn btn-ai">🤖 AI generate all</button>
+    </div>
+    <p id="aiStatus" class="hint"></p>
+
+    <div class="btnrow">
+      <button id="btnCsvTemplate" class="btn btn-ghost">⬇ CSV template</button>
+      <button id="btnCsvImport" class="btn btn-ghost">⬆ Import CSV</button>
+      <input type="file" id="csvInput" accept=".csv,text/csv" hidden>
+      <button id="btnCsvExport" class="btn btn-ghost">⬇ Export queue CSV</button>
+      <label class="check"><input type="checkbox" id="selectAll"> Select all</label>
+    </div>
+    <p class="hint">CSV columns: filename, title, description, main_tag, tags (tags separated by |). Rows are matched to designs by filename.</p>
+    <h3>Default products &amp; color (apply to all)</h3>
+    <p class="hint">Per design you can change these in its card below. The extension sets product toggles + default color <strong>best effort</strong> by label on the TeePublic form — if a toggle is not found it is logged and left at TeePublic defaults, never fatal.</p>
+    <div id="defaultProducts" class="product-grid"></div>
+    <div class="grid2">
+      <div>
+        <label for="defaultColor">Default color</label>
+        <select id="defaultColor">
+          <option value="auto">Auto (by design color mode)</option>
+          <option>Black</option><option>White</option><option>Navy</option>
+          <option>Heather Grey</option><option>Red</option><option>Forest</option>
+        </select>
+      </div>
+      <div>
+        <label>&nbsp;</label>
+        <div class="btnrow" style="margin:0">
+          <button id="btnApplyProducts" class="btn">Apply products + color to all</button>
+          <button id="btnDownloadQueueZip" class="btn">⬇ Download all designs ZIP</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="designsEmpty" class="empty">No designs yet — add some in step 1.</div>
+    <div id="designsList"></div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section class="card" id="step3">
+    <h2><span class="step">3</span> Review &amp; publish settings</h2>
+    <p class="section-desc">Choose how the extension publishes, then send the queue to TeePublic.</p>
+    <fieldset class="modes">
+      <legend>Publish mode</legend>
+      <label class="mode"><input type="radio" name="mode" id="modeReview" value="review" checked>
+        <span><strong>✋ Review mode (recommended)</strong><br>Fill the form, stop before Publish. You check and publish.</span></label>
+      <label class="mode"><input type="radio" name="mode" id="modeAuto" value="auto">
+        <span><strong>🚀 Auto-publish</strong><br>Fill and click Publish automatically, one design after another.</span></label>
+      <label class="mode"><input type="radio" name="mode" id="modeSave" value="save">
+        <span><strong>💾 Save for later</strong><br>Fill and click “Save for Later” (draft on TeePublic).</span></label>
+    </fieldset>
+
+    <div class="grid3">
+      <div>
+        <label for="delayInput">Delay between designs (seconds, min 20)</label>
+        <input id="delayInput" type="number" min="20" step="5">
+      </div>
+      <div>
+        <label for="dailyCapInput">Daily cap warning (published/day)</label>
+        <input id="dailyCapInput" type="number" min="1" step="1">
+      </div>
+      <div>
+        <label for="uploadUrlInput">TeePublic upload page URL</label>
+        <input id="uploadUrlInput" type="url">
+      </div>
+    </div>
+    <div class="grid2">
+      <div>
+        <label for="maxRetriesInput">Auto-retry failed designs (0–3, before Publish only)</label>
+        <input id="maxRetriesInput" type="number" min="0" max="3" step="1">
+      </div>
+      <div>
+        <label>&nbsp;</label>
+        <p class="hint">Retries only form/file/fill failures <strong>before</strong> the Publish click (15s, then 30s backoff). After Publish is clicked it <strong>never</strong> auto-retries — that could duplicate a listing.</p>
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" id="includeFlagged"> Include trademark-flagged designs anyway (default: skip them)</label>
+
+    <div class="btnrow big sticky-actions">
+      <button id="btnListAll" class="btn btn-primary">🚀 List all ready on TeePublic</button>
+      <button id="btnStart" class="btn">▶ Send to extension &amp; start queue</button>
+      <button id="btnPause" class="btn">⏸ Pause</button>
+      <button id="btnResume" class="btn">▶ Resume</button>
+      <button id="btnStop" class="btn btn-danger">⏹ Stop</button>
+    </div>
+    <div class="progress" id="sendProgress"><div id="sendProgressBar"></div></div>
+    <p id="queueStatus" class="hint"></p>
+    <p class="hint">First test: 1 design, Review mode. Start sends the designs to the extension, which opens TeePublic in a new tab — log in there if needed, go to <strong>Upload Art</strong>, and the queue continues by itself when the upload form appears. Keep that tab open.</p>
+  </section>
+
+
+  <!-- PROFILES -->
+  <section class="card" id="profiles">
+    <h2>Account profiles <span class="gen-optional">store name only — never passwords</span></h2>
+    <p class="hint">Track your TeePublic store(s): status, notes and published-per-day counter with cap warning. <strong>Never store TeePublic passwords here</strong> — there is no password field on purpose; login stays in your browser.</p>
+    <div class="grid3">
+      <div>
+        <label for="profileName">Store name</label>
+        <input id="profileName" type="text" placeholder="e.g. MedDesigns">
+      </div>
+      <div>
+        <label for="profileStatus">Status</label>
+        <select id="profileStatus"><option value="active">Active</option><option value="closed">Closed</option></select>
+      </div>
+      <div>
+        <label for="profileNotes">Notes</label>
+        <input id="profileNotes" type="text" placeholder="optional">
+      </div>
+    </div>
+    <div class="btnrow">
+      <button id="btnAddProfile" class="btn btn-primary">➕ Add profile</button>
+      <button id="btnProfilesCsv" class="btn btn-ghost">⬇ Export profiles CSV</button>
+      <span id="profileStatusMsg" class="hint"></span>
+    </div>
+    <label for="activeProfile">Active profile (queue publishes count toward it)</label>
+    <select id="activeProfile"><option value="">— none —</option></select>
+    <div id="profilesList" class="research-list"></div>
+  </section>
+
+  <!-- STEP 4 -->
+  <section class="card" id="step4">
+    <h2><span class="step">4</span> Queue, logs &amp; settings</h2>
+    <p class="section-desc">Live queue progress, backups, and your API keys.</p>
+    <ul id="logList" class="log"></ul>
+    <div class="btnrow">
+      <button id="btnClearDone" class="btn btn-ghost">🧹 Clear published / skipped / error</button>
+      <button id="btnBackupExport" class="btn btn-ghost">⬇ Backup metadata JSON</button>
+      <button id="btnBackupImport" class="btn btn-ghost">⬆ Restore metadata JSON</button>
+      <input type="file" id="backupInput" accept=".json,application/json" hidden>
+    </div>
+    <p class="hint">Backup contains listing metadata + settings (not the design files, not your API key). Design files stay in this browser.</p>
+
+    <h3 id="settings">Settings</h3>
+    <div class="grid2">
+      <div>
+        <label for="geminiKey">Gemini API key (your own, aistudio.google.com — text AI has a free tier, image generation is paid)</label>
+        <input id="geminiKey" type="password" autocomplete="off" placeholder="AIza…">
+      </div>
+      <div>
+        <label for="geminiModel">Gemini model (titles/tags)</label>
+        <input id="geminiModel" type="text">
+      </div>
+      <div>
+        <label for="geminiImageModel">Gemini IMAGE model (Design Generator, paid)</label>
+        <input id="geminiImageModel" type="text">
+      </div>
+    </div>
+    <div class="grid2">
+      <div>
+        <label for="openaiKey">OpenAI API key (design + listing, paid)</label>
+        <input id="openaiKey" type="password" autocomplete="off" placeholder="sk-…">
+      </div>
+      <div>
+        <label for="openaiImageModel">OpenAI IMAGE model</label>
+        <input id="openaiImageModel" type="text">
+      </div>
+      <div>
+        <label for="grokKey">Grok (xAI) API key (design ~4–8¢/image + listing)</label>
+        <input id="grokKey" type="password" autocomplete="off" placeholder="xai-…">
+      </div>
+      <div>
+        <label for="grokImageModel">Grok IMAGE model</label>
+        <input id="grokImageModel" type="text">
+      </div>
+      <div>
+        <label for="openaiChatModel">OpenAI LISTING model (title/tags)</label>
+        <input id="openaiChatModel" type="text">
+      </div>
+      <div>
+        <label for="grokChatModel">Grok LISTING model (title/tags)</label>
+        <input id="grokChatModel" type="text">
+      </div>
+    </div>
+    <p class="hint">All API keys stay in this browser's localStorage and are sent only to their own provider — never to the extension. Use restricted / spend-limited keys where the provider allows it.</p>
+    <label for="searchUrlTemplate">Research search URL template ({q} = keyword)</label>
+    <input id="searchUrlTemplate" type="url">
+    <label for="bannedWords">Extra banned words for trademark check (comma separated)</label>
+    <input id="bannedWords" type="text" placeholder="e.g. my competitor brand, risky phrase">
+    <div class="btnrow">
+      <button id="btnSaveSettings" class="btn btn-primary">💾 Save settings</button>
+      <span id="settingsStatus" class="hint"></span>
+    </div>
+    <p class="hint">Trademark check is a helper with a built-in risky-terms list — it is <strong>not</strong> a legal guarantee. You are responsible for what you publish.</p>
+  </section>
+
+  <footer class="foot">
+    <p>100% local: no server, no subscription, no tokens, no password stored. Automation always carries some risk on your TeePublic account — respect the daily upload cap (~25/24h apprentice, ~50 artisan) and use Review mode until you trust it. PC browser only (Chrome / Edge / Brave / Opera, Firefox experimental).</p>
+  </footer>
+</main>
+</div>
+</div>
+
+<script>
+/* ============================================================
+   BRAND CONFIG — rename the whole tool here in 1 minute.
+   Every user-visible brand string lives in this file only.
+   (manifest.json name/description must be edited by hand too,
+   Chrome does not allow JS in the manifest.)
+   ============================================================ */
+(function (root) {
+  "use strict";
+  var CONFIG = {
+    brand: "TeePublic Automation",          // <-- rename here
+    brandShort: "TPA",                      // panel badge / log prefix
+    version: "1.3.1",
+    tagline: "Bulk upload designs to TeePublic — 100% local, unlimited, no subscription.",
+
+    // TeePublic upload page. If TeePublic changes the URL, edit here
+    // or change it in Settings inside the dashboard.
+    defaultUploadUrl: "https://www.teepublic.com/designs/new",
+    // Research search page ({q} = keyword). Best-effort; editable in Settings.
+    defaultSearchUrlTemplate: "https://www.teepublic.com/t-shirts?query={q}",
+    defaultMaxRetries: 2,        // auto-retry pre-publish failures only (0-3)
+
+    // Gemini (BYOK — Med's own key, stored only in chrome.storage.local)
+    defaultGeminiModel: "gemini-2.5-flash",
+    // Gemini IMAGE model (Design Generator). NOTE: Gemini image models have
+    // NO free tier — the key's Google project needs billing enabled.
+    defaultGeminiImageModel: "gemini-nano-banana-2.1",
+    // OpenAI + Grok (xAI) image models (Design Generator, BYOK, paid per image)
+    defaultOpenAiImageModel: "gpt-image-2.6-flare",
+    openAiImagesEndpoint: "https://api.openai.com/v1/images/generations",
+    openAiEditsEndpoint: "https://api.openai.com/v1/images/edits",
+    defaultGrokImageModel: "grok-imagine-image-2.0",
+    grokImagesEndpoint: "https://api.x.ai/v1/images/generations",
+    grokEditsEndpoint: "https://api.x.ai/v1/images/edits",
+    // Listing (title/tags/description) chat models — same BYOK keys as above.
+    // Editable in Settings; providers rename models often.
+    defaultOpenAiChatModel: "gpt-4o-mini",
+    openAiChatEndpoint: "https://api.openai.com/v1/chat/completions",
+    defaultGrokChatModel: "grok-4",
+    grokChatEndpoint: "https://api.x.ai/v1/chat/completions",
+    geminiEndpoint: "https://generativelanguage.googleapis.com/v1beta/models/",
+
+    // Queue defaults
+    defaultDelaySeconds: 60,     // pause between designs
+    minDelaySeconds: 20,         // never go below this
+    delayJitterRatio: 0.3,       // ±30% random jitter
+    defaultDailyCapWarn: 25,     // TeePublic ~25/24h apprentice, ~50 artisan
+
+    // TeePublic listing limits (documented by bulk-upload tools)
+    limits: {
+      mainTagMaxChars: 39,
+      maxSecondaryTags: 15,
+      descriptionMaxChars: 750,
+      titleMaxChars: 120
+    },
+
+    // Default listing helpers (editable in the dashboard)
+    defaultTags: "funny, gift, retro, vintage, humor",
+    defaultDescriptionTemplate:
+      "{title}. A fun design for anyone who loves it — great on t-shirts, hoodies, stickers, mugs and more. Perfect gift idea for birthdays, holidays or just because.",
+
+    // Dashboard <-> extension bridge protocol (window.postMessage)
+    bridgeNamespace: "tpa-bridge",
+    bridgeVersion: 1,
+    // Where Med hosts the dashboard (set after Netlify deploy; popup setting overrides)
+    defaultDashboardUrl: "",
+
+    storageKeys: {
+      designs: "tpa_designs",
+      settings: "tpa_settings",
+      queue: "tpa_queue",
+      stats: "tpa_stats",
+      research: "tpa_research",
+      profiles: "tpa_profiles"
+    }
+  };
+  root.TPA_CONFIG = CONFIG;
+  if (typeof module !== "undefined" && module.exports) module.exports = CONFIG;
+})(typeof self !== "undefined" ? self : this);
+
+</script>
+<script>
+/* Pure logic shared by dashboard, content script, background and Node tests.
+   No DOM, no chrome.* APIs in this file. UMD-ish: window/self/module. */
+(function (root) {
+  "use strict";
+  var CONFIG = root.TPA_CONFIG || (typeof require !== "undefined" ? require("./config.js") : null);
+  var LIMITS = (CONFIG && CONFIG.limits) || { mainTagMaxChars: 39, maxSecondaryTags: 15, descriptionMaxChars: 750, titleMaxChars: 120 };
+
+  /* ---------- text helpers ---------- */
+  function stripDiacritics(s) {
+    return String(s == null ? "" : s).normalize("NFD").replace(/[̀-ͯ]/g, "");
+  }
+  function normalize(s) {
+    return stripDiacritics(s).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
+  }
+  function titleCase(s) {
+    return String(s || "").replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+  }
+  function escapeHtml(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  /* ---------- filename -> metadata (no AI) ---------- */
+  var STOP = { png: 1, jpg: 1, jpeg: 1, final: 1, copy: 1, design: 1, transparent: 1, print: 1, ready: 1, file: 1, img: 1, image: 1, new: 1, v1: 1, v2: 1, v3: 1, "4500x5400": 1, "5000x5500": 1, "3000x3000": 1 };
+  function wordsFromFilename(filename) {
+    var base = String(filename || "").replace(/\.[a-z0-9]+$/i, "");
+    base = base.replace(/([a-z])([A-Z])/g, "$1 $2");           // camelCase
+    var words = normalize(base).split(" ").filter(function (w) {
+      return w && !STOP[w] && !/^\d+$/.test(w) && !/^\d+x\d+$/.test(w);
+    });
+    return words;
+  }
+  function metadataFromFilename(filename, defaults) {
+    defaults = defaults || {};
+    var words = wordsFromFilename(filename);
+    if (!words.length) words = ["funny", "design"];
+    var title = titleCase(words.join(" ")).slice(0, LIMITS.titleMaxChars);
+    var mainTag = words.slice(0, 3).join(" ").slice(0, LIMITS.mainTagMaxChars).trim();
+    var tagWords = words.slice();
+    // add 2-word phrases from the filename as tags too
+    for (var i = 0; i + 1 < words.length && i < 4; i++) tagWords.push(words[i] + " " + words[i + 1]);
+    var defaultTags = splitTags(defaults.defaultTags || "");
+    var tags = dedupeTags(tagWords.concat(defaultTags), mainTag);
+    var template = defaults.descriptionTemplate || "{title}.";
+    var description = template.replace(/\{title\}/g, title).slice(0, LIMITS.descriptionMaxChars);
+    return { title: title, mainTag: mainTag, tags: tags, description: description };
+  }
+
+  /* ---------- tags ---------- */
+  function splitTags(input) {
+    if (Array.isArray(input)) return input.map(function (t) { return String(t).trim(); }).filter(Boolean);
+    return String(input || "").split(/[,;|]/).map(function (t) { return t.trim(); }).filter(Boolean);
+  }
+  function dedupeTags(tags, mainTag) {
+    var seen = {}, out = [];
+    var mainNorm = normalize(mainTag || "");
+    splitTags(tags).forEach(function (t) {
+      var clean = t.replace(/\s+/g, " ").trim().toLowerCase();
+      var n = normalize(clean);
+      if (!n || seen[n] || n === mainNorm) return;
+      seen[n] = 1;
+      out.push(clean.slice(0, 50));
+    });
+    return out.slice(0, LIMITS.maxSecondaryTags);
+  }
+  var PRODUCTS = [
+    { key: "tshirt", label: "T-Shirt", aliases: ["t shirt", "tshirt", "tee", "classic t shirt"] },
+    { key: "hoodie", label: "Hoodie", aliases: ["hoodie", "pullover hoodie"] },
+    { key: "tank", label: "Tank", aliases: ["tank", "tank top"] },
+    { key: "crewneck", label: "Crewneck", aliases: ["crewneck", "crewneck sweatshirt", "sweatshirt"] },
+    { key: "longSleeve", label: "Long Sleeve", aliases: ["long sleeve", "long sleeve t shirt"] },
+    { key: "baseballTee", label: "Baseball Tee", aliases: ["baseball tee", "baseball t shirt", "raglan"] },
+    { key: "kids", label: "Kids", aliases: ["kids", "kids t shirt", "youth"] },
+    { key: "kidsHoodie", label: "Kids Hoodie", aliases: ["kids hoodie", "youth hoodie"] },
+    { key: "kidsLongSleeve", label: "Kids Long Sleeve", aliases: ["kids long sleeve", "youth long sleeve"] }
+  ];
+  var DEFAULT_COLORS = ["auto", "Black", "White", "Navy", "Heather Grey", "Red", "Forest"];
+  function normalizeProducts(input) {
+    var out = {};
+    PRODUCTS.forEach(function (p) { out[p.key] = !input || input[p.key] !== false; });
+    return out;
+  }
+  function normalizeDefaultColor(v) {
+    if (!v) return "auto";
+    var found = DEFAULT_COLORS.filter(function (c) { return normalize(c) === normalize(v); })[0];
+    return found || "auto";
+  }
+  function clampDesign(d) {
+    d = d || {};
+    var mainTag = String(d.mainTag || "").trim().slice(0, LIMITS.mainTagMaxChars).trim();
+    return {
+      title: String(d.title || "").trim().slice(0, LIMITS.titleMaxChars),
+      mainTag: mainTag,
+      tags: dedupeTags(d.tags || [], mainTag),
+      description: String(d.description || "").trim().slice(0, LIMITS.descriptionMaxChars),
+      mature: d.mature === true || d.mature === "yes",
+      colorMode: ["dark", "light", "any"].indexOf(d.colorMode) >= 0 ? d.colorMode : "any",
+      products: normalizeProducts(d.products),
+      defaultColor: normalizeDefaultColor(d.defaultColor)
+    };
+  }
+  function validateDesign(d) {
+    var problems = [];
+    if (!String(d.title || "").trim()) problems.push("missing title");
+    if (!String(d.mainTag || "").trim()) problems.push("missing main tag");
+    if (!splitTags(d.tags || []).length) problems.push("missing tags");
+    if (!String(d.description || "").trim()) problems.push("missing description");
+    return problems;
+  }
+
+  /* ---------- trademark helper (NOT a legal guarantee) ---------- */
+  var RISKY_TERMS = [
+    // brands / companies
+    "nike", "adidas", "puma", "reebok", "gucci", "louis vuitton", "chanel", "prada", "supreme",
+    "coca cola", "pepsi", "mcdonald", "starbucks", "apple", "iphone", "samsung", "google",
+    "microsoft", "amazon", "netflix", "spotify", "youtube", "tiktok", "instagram", "facebook",
+    "lego", "barbie", "hot wheels", "playboy", "rolling stones", "harley davidson", "jeep",
+    "ford", "chevrolet", "toyota", "bmw", "mercedes", "ferrari", "porsche", "disney", "pixar",
+    // franchises / characters
+    "mickey mouse", "minnie mouse", "donald duck", "goofy", "winnie the pooh", "frozen", "elsa",
+    "moana", "toy story", "buzz lightyear", "star wars", "darth vader", "yoda", "mandalorian",
+    "baby yoda", "grogu", "marvel", "avengers", "spider man", "spiderman", "iron man", "hulk",
+    "thor", "captain america", "black panther", "deadpool", "wolverine", "x men", "dc comics",
+    "batman", "superman", "wonder woman", "joker", "harley quinn", "harry potter", "hogwarts",
+    "hermione", "pokemon", "pikachu", "charizard", "nintendo", "mario", "luigi", "zelda",
+    "sonic", "minecraft", "fortnite", "roblox", "among us", "five nights at freddy", "fnaf",
+    "hello kitty", "sanrio", "peppa pig", "paw patrol", "bluey", "cocomelon", "spongebob",
+    "patrick star", "scooby doo", "tom and jerry", "looney tunes", "bugs bunny", "snoopy",
+    "peanuts", "grinch", "dr seuss", "cat in the hat", "sesame street", "elmo", "cookie monster",
+    "simpsons", "homer simpson", "rick and morty", "south park", "family guy", "naruto",
+    "dragon ball", "goku", "one piece", "luffy", "demon slayer", "attack on titan", "jujutsu kaisen",
+    "sailor moon", "studio ghibli", "totoro", "stranger things", "wednesday addams", "addams family",
+    "squid game", "game of thrones", "the office", "friends tv", "breaking bad", "peaky blinders",
+    "john wick", "james bond", "007", "transformers", "optimus prime", "jurassic park",
+    "ghostbusters", "back to the future", "top gun", "rocky", "rambo", "terminator", "alien movie",
+    "predator movie", "halloween movie", "michael myers", "freddy krueger", "jason voorhees",
+    "chucky", "it clown", "pennywise", "scream movie", "hocus pocus", "nightmare before christmas",
+    "jack skellington", "corpse bride", "shrek", "minions", "despicable me", "kung fu panda",
+    "how to train your dragon", "the lion king", "simba", "aladdin", "the little mermaid",
+    "beauty and the beast", "cinderella", "snow white", "sleeping beauty", "rapunzel", "tangled",
+    "encanto", "coco movie", "inside out", "finding nemo", "dory", "cars movie", "lightning mcqueen",
+    "incredibles", "ratatouille", "wall e", "up movie", "brave movie", "tinker bell", "peter pan",
+    // sports
+    "nfl", "nba", "mlb", "nhl", "fifa", "world cup", "olympics", "super bowl", "champions league",
+    "premier league", "real madrid", "barcelona fc", "manchester united", "liverpool fc",
+    "new york yankees", "dallas cowboys", "los angeles lakers", "golden state warriors",
+    "kansas city chiefs", "tom brady", "lebron james", "michael jordan", "air jordan",
+    "cristiano ronaldo", "lionel messi", "neymar", "kylian mbappe",
+    // music / celebs
+    "taylor swift", "beyonce", "rihanna", "drake rapper", "eminem", "kanye", "billie eilish",
+    "ariana grande", "justin bieber", "selena gomez", "ed sheeran", "bruno mars", "the weeknd",
+    "bts band", "blackpink", "beatles", "queen band", "ac dc", "metallica", "nirvana band",
+    "pink floyd", "led zeppelin", "bob marley", "elvis presley", "michael jackson", "madonna",
+    "harry styles", "one direction", "coldplay", "imagine dragons", "maroon 5", "dua lipa",
+    "olivia rodrigo", "sabrina carpenter", "charli xcx", "travis scott", "kendrick lamar",
+    // other risky phrases
+    "just do it", "hakuna matata", "may the force", "i am groot", "baby shark", "santa claus",
+    "easter bunny", "tooth fairy", "grumpy cat", "doge", "pepe frog", "winnie", "tigger",
+    "eeyore", "piglet", "stitch", "lilo and stitch", "angel stitch", "kuromi", "my melody",
+    "cinnamoroll", "pompompurin", "keroppi", "badtz maru", "gudetama", "aggretsuko",
+    "care bears", "my little pony", "transformers prime", "power rangers", "ninja turtles",
+    "teenage mutant", "ghost rider", "venom", "carnage", "thanos", "loki", "doctor strange",
+    "scarlet witch", "wanda maximoff", "ant man", "guardians of the galaxy", "rocket raccoon",
+    "baby groot", "captain marvel", "black widow", "hawkeye", "falcon", "winter soldier"
+  ];
+  function trademarkScan(design, customBanned) {
+    var hay = " " + normalize([design.title, design.mainTag, splitTags(design.tags).join(" "), design.description].join(" ")) + " ";
+    var terms = RISKY_TERMS.concat(splitTags(customBanned || "").map(normalize).filter(Boolean));
+    var hits = [];
+    terms.forEach(function (term) {
+      var n = normalize(term);
+      if (n && hay.indexOf(" " + n + " ") >= 0 && hits.indexOf(term) < 0) hits.push(term);
+    });
+    return hits;
+  }
+
+  /* ---------- CSV ---------- */
+  function parseCSV(text) {
+    var rows = [], row = [], cell = "", inQuotes = false, i, c;
+    text = String(text || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+    for (i = 0; i < text.length; i++) {
+      c = text[i];
+      if (inQuotes) {
+        if (c === '"') {
+          if (text[i + 1] === '"') { cell += '"'; i++; } else inQuotes = false;
+        } else cell += c;
+      } else if (c === '"') inQuotes = true;
+      else if (c === ",") { row.push(cell); cell = ""; }
+      else if (c === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+      else cell += c;
+    }
+    if (cell.length || row.length) { row.push(cell); rows.push(row); }
+    return rows.filter(function (r) { return r.some(function (x) { return String(x).trim() !== ""; }); });
+  }
+  function csvEscape(v) {
+    v = String(v == null ? "" : v);
+    return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }
+  function buildCSV(rows) {
+    return rows.map(function (r) { return r.map(csvEscape).join(","); }).join("\n") + "\n";
+  }
+  function designsToCSV(designs) {
+    var rows = [["filename", "title", "description", "main_tag", "tags", "mature", "color_mode", "status"]];
+    (designs || []).forEach(function (d) {
+      rows.push([d.filename || "", d.title || "", d.description || "", d.mainTag || "",
+        splitTags(d.tags).join("|"), d.mature ? "yes" : "no", d.colorMode || "any", d.status || "draft"]);
+    });
+    return buildCSV(rows);
+  }
+  function parseDesignsCSV(text) {
+    var rows = parseCSV(text);
+    if (!rows.length) return [];
+    var header = rows[0].map(function (h) { return normalize(h).replace(/ /g, "_"); });
+    var idx = {};
+    header.forEach(function (h, i) { idx[h] = i; });
+    if (idx.filename == null && idx.file == null && idx.title == null) {
+      // no header: assume filename,title,description,main_tag,tags
+      idx = { filename: 0, title: 1, description: 2, main_tag: 3, tags: 4 };
+    } else {
+      rows = rows.slice(1);
+    }
+    function get(r, names) {
+      for (var k = 0; k < names.length; k++) if (idx[names[k]] != null) return String(r[idx[names[k]]] || "").trim();
+      return "";
+    }
+    return rows.map(function (r) {
+      var tagsRaw = get(r, ["tags", "secondary_tags", "keywords"]);
+      return {
+        filename: get(r, ["filename", "file", "image"]),
+        title: get(r, ["title", "name"]),
+        description: get(r, ["description", "desc"]),
+        mainTag: get(r, ["main_tag", "maintag", "primary_tag"]),
+        tags: tagsRaw ? tagsRaw.split(/[|;]/).map(function (t) { return t.trim(); }).filter(Boolean) : [],
+        mature: /^(yes|true|1)$/i.test(get(r, ["mature", "mature_content"])),
+        colorMode: (get(r, ["color_mode", "color"]) || "any").toLowerCase()
+      };
+    }).filter(function (d) { return d.filename || d.title; });
+  }
+
+  /* ---------- Gemini response parsing ---------- */
+  function parseGeminiJSON(text) {
+    if (!text) throw new Error("Empty AI response");
+    var s = String(text).trim();
+    s = s.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+    var start = s.indexOf("{"), end = s.lastIndexOf("}");
+    if (start < 0 || end <= start) throw new Error("AI did not return JSON");
+    var obj = JSON.parse(s.slice(start, end + 1));
+    var parsed = clampDesign({
+      title: obj.title || obj.name || "",
+      mainTag: obj.mainTag || obj.main_tag || obj.primaryTag || "",
+      tags: obj.tags || obj.secondaryTags || obj.keywords || [],
+      description: obj.description || "",
+      mature: obj.mature,
+      colorMode: obj.colorMode || obj.color_mode
+    });
+    // Missing mature -> undefined, so the dashboard keeps the manual value.
+    parsed.mature = typeof obj.mature === "boolean" ? obj.mature
+      : (obj.mature === "yes" ? true : (obj.mature === "no" ? false : undefined));
+    parsed.matureFromAi = parsed.mature !== undefined;
+    return parsed;
+  }
+  function buildGeminiPrompt(filename, niche, hasImage) {
+    return [
+      "You write TeePublic print-on-demand listings. Return ONLY strict JSON, no markdown, no explanation:",
+      '{"title":"...","mainTag":"...","tags":["..."],"description":"...","mature":false}',
+      "Rules: title max 80 chars, descriptive, no brand names, no trademarked phrases, no keyword stuffing.",
+      "mainTag: the ONE phrase a shopper would search, max 39 chars, lowercase.",
+      "tags: 10-15 short lowercase tags (style, subject, audience, occasion), no duplicates, do not repeat mainTag.",
+      "description: 2-3 natural sentences, max 600 chars, mention gift occasions, no brand names.",
+      "mature: true only if the design clearly contains adult language, sexual content, drugs/alcohol focus or graphic violence; otherwise false.",
+      hasImage ? "Look at the attached design image and describe what is actually in it." :
+        "The design file is named: " + filename + " — infer the subject from the filename.",
+      niche ? "Niche / keyword hint from the seller: " + niche : ""
+    ].filter(Boolean).join("\n");
+  }
+
+  /* ---------- queue helpers ---------- */
+  function jitterDelay(baseSeconds, ratio, rand) {
+    ratio = ratio == null ? 0.3 : ratio;
+    rand = rand || Math.random;
+    var min = (CONFIG && CONFIG.minDelaySeconds) || 20;
+    var jittered = baseSeconds * (1 + (rand() * 2 - 1) * ratio);
+    return Math.max(min, Math.round(jittered));
+  }
+  function nextReadyDesign(designs, opts) {
+    opts = opts || {};
+    for (var i = 0; i < (designs || []).length; i++) {
+      var d = designs[i];
+      if (d.status !== "ready" && d.status !== "queued") continue;
+      if (d.trademarkFlags && d.trademarkFlags.length && !opts.includeFlagged) continue;
+      if (validateDesign(d).length) continue;
+      return d;
+    }
+    return null;
+  }
+  function todayKey(date) {
+    var d = date || new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function uid() {
+    return "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
+  /* ---------- Design Generator (v1.1) ---------- */
+  var STYLE_PRESETS = {
+    retro: "retro vintage 1970s style, warm sunset colors, distressed print texture, bold retro lettering",
+    funny: "funny typography design, big bold playful letters, simple cartoon illustration, humorous",
+    minimalist: "minimalist clean line illustration, lots of negative space, simple shapes, modern",
+    cartoon: "cute cartoon illustration, thick outlines, bright flat colors, kawaii style",
+    distressed: "distressed grunge texture, worn vintage print look, bold graphic, rough edges",
+    watercolor: "soft watercolor painting style, gentle color washes, artistic, hand-painted look",
+    lineart: "clean black line art, single-weight outlines, tattoo style, no shading",
+    custom: ""
+  };
+  var VARIATION_TWEAKS = [
+    "centered composition",
+    "slightly different composition, graphic a bit larger in frame",
+    "alternative color accent palette",
+    "different arrangement of the elements, more dynamic angle",
+    "simpler, bolder shapes with fewer details",
+    "more detailed version with small decorative elements around the main graphic",
+    "vintage badge / emblem layout",
+    "asymmetric playful layout"
+  ];
+  // colorMode "dark" = design FOR dark shirts -> light artwork on pure BLACK
+  // background (so background removal keeps the light artwork).
+  // colorMode "light" = design FOR light shirts -> dark artwork on pure WHITE.
+  function buildDesignPrompt(opts) {
+    opts = opts || {};
+    var idea = String(opts.idea || "").trim();
+    var exactText = String(opts.exactText || "").trim();
+    var styleKey = STYLE_PRESETS.hasOwnProperty(opts.style) ? opts.style : "retro";
+    var styleText = styleKey === "custom" ? String(opts.customStyle || "").trim() : STYLE_PRESETS[styleKey];
+    var forDark = opts.colorMode === "dark";
+    var bg = forDark ? "solid pure black background (#000000)" : "solid pure white background (#FFFFFF)";
+    var ink = forDark
+      ? "bright light-colored artwork that pops on a black t-shirt, no black elements that would disappear on dark fabric"
+      : "dark saturated artwork that reads clearly on a white t-shirt, no white or very pale elements";
+    var parts = [];
+    if (opts.hasReference) {
+      parts.push("Create a completely ORIGINAL t-shirt graphic inspired only by the general theme and style of the reference image. Do NOT copy its artwork, characters, text, logos or composition — make a new, different design on the same theme.");
+    }
+    parts.push("T-shirt graphic design: " + (idea || "a fun original illustration") + ".");
+    if (exactText) {
+      parts.push('Include exactly this text, spelled letter for letter exactly as written: "' + exactText + '". Spell it exactly, check every letter. No other words, letters or numbers anywhere in the image.');
+    } else {
+      parts.push("No text, no words, no letters, no numbers in the image.");
+    }
+    if (styleText) parts.push("Style: " + styleText + ".");
+    parts.push(ink + ".");
+    var vi = Math.abs(parseInt(opts.variationIndex, 10) || 0) % VARIATION_TWEAKS.length;
+    if (vi > 0 || opts.variationIndex) parts.push("Variation: " + VARIATION_TWEAKS[vi] + ".");
+    parts.push("Isolated graphic on a " + bg + ", centered, vector t-shirt graphic, bold clean shapes, high contrast, print-ready. No mockup, no t-shirt, no model, no person wearing it, no watermark, no border, no frame, no background scenery, no shadows, no gradient background — flat solid background color only, graphic not touching the edges.");
+    return parts.join(" ");
+  }
+  /* OpenAI images (BYOK). background:"transparent" is tried first; some
+     models reject it -> dashboard retries once without it. */
+  function openAiSize(aspect) { return aspect === "portrait" ? "1024x1536" : "1024x1024"; }
+  function buildOpenAiImageRequest(prompt, opts) {
+    opts = opts || {};
+    var body = {
+      model: opts.model || (CONFIG && CONFIG.defaultOpenAiImageModel) || "gpt-image-2.6-flare",
+      prompt: String(prompt || ""),
+      n: 1,
+      size: openAiSize(opts.aspect),
+      quality: opts.quality || "auto",
+      output_format: "png"
+    };
+    if (opts.transparent !== false) body.background = "transparent";
+    return body;
+  }
+  function parseB64ImageResponse(data, providerName) {
+    var item = data && data.data && data.data[0];
+    if (item && item.b64_json) return { mimeType: "image/png", base64: item.b64_json };
+    if (item && item.url) return { url: item.url };
+    throw new Error(providerName + " returned no image. Try rewording the idea (avoid brands/characters).");
+  }
+  function isTransparentBackgroundError(status, data) {
+    if (status !== 400) return false;
+    var msg = ((data && data.error && (data.error.message || data.error.code || data.error.param)) || "") + "";
+    return /background|transparent/i.test(msg);
+  }
+  /* Grok / xAI images (BYOK). response_format b64_json; url fallback is
+     ephemeral so the dashboard fetches it immediately. */
+  function buildGrokImageRequest(prompt, opts) {
+    opts = opts || {};
+    return {
+      model: opts.model || (CONFIG && CONFIG.defaultGrokImageModel) || "grok-imagine-image-2.0",
+      prompt: String(prompt || ""),
+      n: 1,
+      aspect_ratio: opts.aspect === "portrait" ? "3:4" : "1:1",
+      resolution: opts.resolution || "1k",
+      response_format: "b64_json"
+    };
+  }
+  function buildGrokEditRequest(prompt, opts) {
+    opts = opts || {};
+    var body = buildGrokImageRequest(prompt, opts);
+    body.image = { url: "data:" + (opts.referenceMime || "image/png") + ";base64," + (opts.referenceData || ""), type: "image_url" };
+    return body;
+  }
+  function providerImageError(provider, status, data) {
+    var msg = (data && data.error && (data.error.message || data.error)) || "";
+    if (typeof msg !== "string") msg = JSON.stringify(msg);
+    if (status === 401) return provider + ": invalid API key (401). Check the key in Settings (step 4).";
+    if (status === 402 || status === 403) return provider + ": billing/permission problem (" + status + ") — image generation is paid; check billing/credits and that the key may use image models. " + msg;
+    if (status === 404) return provider + ": model not found (404) — check the model name in Settings. " + msg;
+    if (status === 429) return provider + ": quota / rate limit (429) — wait, check billing/quota, or lower variations. " + msg;
+    if (status === 400) return provider + " rejected the request (400): " + (msg || "bad request") + " — check model name, or reword the idea.";
+    return provider + " error " + status + (msg ? ": " + msg : "");
+  }
+  function buildGeminiImageRequest(prompt, opts) {
+    opts = opts || {};
+    var parts = [{ text: String(prompt || "") }];
+    if (opts.reference && opts.reference.data) {
+      parts.push({ inline_data: { mime_type: opts.reference.mimeType || "image/png", data: opts.reference.data } });
+    }
+    var generationConfig = { responseModalities: ["IMAGE"] };
+    if (!opts.noImageConfig) {
+      generationConfig.imageConfig = {
+        aspectRatio: opts.aspect === "portrait" ? "4:5" : "1:1",
+        imageSize: opts.imageSize || "1K"
+      };
+    }
+    return { contents: [{ parts: parts }], generationConfig: generationConfig };
+  }
+  function parseGeminiImageResponse(data) {
+    var cand = data && data.candidates && data.candidates[0];
+    var parts = cand && cand.content && cand.content.parts || [];
+    for (var i = 0; i < parts.length; i++) {
+      var inline = parts[i].inlineData || parts[i].inline_data;
+      if (inline && inline.data) {
+        return { mimeType: inline.mimeType || inline.mime_type || "image/png", base64: inline.data };
+      }
+    }
+    var text = parts.map(function (p) { return p.text || ""; }).join(" ").trim();
+    var block = data && data.promptFeedback && data.promptFeedback.blockReason;
+    throw new Error("Gemini returned no image" + (block ? " (blocked: " + block + ")" : "") +
+      (text ? " — model said: " + text.slice(0, 200) : "") + ". Try rewording the idea (avoid brands/characters).");
+  }
+  function geminiImageError(status, data) {
+    var msg = (data && data.error && data.error.message) || "";
+    if (status === 400 && /api key/i.test(msg)) return "Gemini: invalid API key. Check the key in Settings (step 4).";
+    if (status === 400) return "Gemini rejected the request (400): " + (msg || "bad request") + " — check the image model name in Settings, or reword the idea.";
+    if (status === 401 || status === 403) return "Gemini refused (" + status + "): image models have NO free tier — enable billing on the key's Google Cloud project (aistudio.google.com), " + msg;
+    if (status === 404) return "Gemini image model not found (404) — check the model name in Settings. " + msg;
+    if (status === 429) return "Gemini quota / rate limit (429) — image generation is paid and quota-limited; wait, check billing/quota, " + msg;
+    return "Gemini error " + status + (msg ? ": " + msg : "");
+  }
+  /* Background removal: flood-fill from the 4 corners, pixels within
+     tolerance (per channel) of the corner-median color become transparent.
+     Interior same-color areas are preserved (only edge-connected fill).
+     data = Uint8ClampedArray RGBA. Returns number of pixels removed. */
+  function removeBackgroundPixels(data, width, height, tolerance) {
+    var t = tolerance == null ? 32 : tolerance;
+    var corners = [[0, 0], [width - 1, 0], [0, height - 1], [width - 1, height - 1]];
+    var rs = [], gs = [], bs = [];
+    corners.forEach(function (c) {
+      var i = (c[1] * width + c[0]) * 4;
+      rs.push(data[i]); gs.push(data[i + 1]); bs.push(data[i + 2]);
+    });
+    function med(a) { return a.slice().sort(function (x, y) { return x - y; })[1]; }
+    var br = med(rs), bgc = med(gs), bb = med(bs);
+    function match(i) {
+      return Math.abs(data[i] - br) <= t && Math.abs(data[i + 1] - bgc) <= t && Math.abs(data[i + 2] - bb) <= t;
+    }
+    var seen = new Uint8Array(width * height);
+    var stack = new Int32Array(width * height);
+    var sp = 0, removed = 0;
+    corners.forEach(function (c) { stack[sp++] = c[1] * width + c[0]; });
+    while (sp > 0) {
+      var p = stack[--sp];
+      if (seen[p]) continue;
+      seen[p] = 1;
+      var i = p * 4;
+      if (data[i + 3] !== 0 && !match(i)) continue;
+      if (data[i + 3] !== 0) { data[i + 3] = 0; removed++; }
+      var x = p % width, y = (p - x) / width;
+      if (x + 1 < width) stack[sp++] = p + 1;
+      if (x > 0) stack[sp++] = p - 1;
+      if (y + 1 < height) stack[sp++] = p + width;
+      if (y > 0) stack[sp++] = p - width;
+    }
+    return removed;
+  }
+  function trimBounds(data, width, height, alphaThreshold) {
+    var th = alphaThreshold == null ? 8 : alphaThreshold;
+    var minX = width, minY = height, maxX = -1, maxY = -1;
+    for (var y = 0; y < height; y++) {
+      for (var x = 0; x < width; x++) {
+        if (data[(y * width + x) * 4 + 3] > th) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    if (maxX < 0) return null;
+    return { x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1 };
+  }
+  var EXPORT_SIZES = {
+    "5000x5500": { width: 5000, height: 5500, label: "5000×5500 (TeePublic all products)" },
+    "4500x5400": { width: 4500, height: 5400, label: "4500×5400" }
+  };
+  function exportFit(srcW, srcH, targetW, targetH, marginRatio) {
+    var margin = Math.round(Math.min(targetW, targetH) * (marginRatio == null ? 0.04 : marginRatio));
+    var availW = targetW - margin * 2, availH = targetH - margin * 2;
+    var scale = Math.min(availW / srcW, availH / srcH);
+    var w = Math.round(srcW * scale), h = Math.round(srcH * scale);
+    return { width: w, height: h, x: Math.round((targetW - w) / 2), y: Math.round((targetH - h) / 2), scale: scale };
+  }
+  function generatedFilename(idea, exactText, index) {
+    var words = normalize(String(exactText || "") + " " + String(idea || "")).split(" ")
+      .filter(function (w) { return w && w.length > 1; }).slice(0, 6);
+    var slug = words.join("-") || "ai-design";
+    return slug + "-v" + ((parseInt(index, 10) || 0) + 1) + ".png";
+  }
+
+
+  /* ---------- v1.2: BG removal for uploads, listing providers, pipeline ---------- */
+  /* Pixel-level BG removal shared by generated AND uploaded designs.
+     Mutates data (RGBA), returns removed count + trim bounds (or null). */
+  function applyBackgroundRemovalToPixels(data, width, height, tolerance) {
+    var removed = removeBackgroundPixels(data, width, height, tolerance);
+    return { removed: removed, bounds: trimBounds(data, width, height), total: width * height };
+  }
+  /* Which queue designs may be listed now. Flagged/invalid are reported,
+     never silently dropped. */
+  function selectReadyForListing(designs, opts) {
+    opts = opts || {};
+    var ready = [], flaggedSkipped = [], invalid = [];
+    (designs || []).forEach(function (d) {
+      if (d.status !== "ready" && d.status !== "queued") return;
+      if (validateDesign(d).length) { invalid.push(d); return; }
+      if (d.trademarkFlags && d.trademarkFlags.length && !opts.includeFlagged) { flaggedSkipped.push(d); return; }
+      ready.push(d);
+    });
+    return { ready: ready, flaggedSkipped: flaggedSkipped, invalid: invalid };
+  }
+  /* OpenAI / Grok chat listing request (same BYOK keys as image gen).
+     Image part is best-effort: dashboard retries text-only on HTTP 400. */
+  function buildChatListingRequest(provider, prompt, opts) {
+    opts = opts || {};
+    var model = opts.model || (provider === "grok"
+      ? ((CONFIG && CONFIG.defaultGrokChatModel) || "grok-4")
+      : ((CONFIG && CONFIG.defaultOpenAiChatModel) || "gpt-4o-mini"));
+    var content = [{ type: "text", text: String(prompt || "") }];
+    if (opts.imageDataUrl) content.push({ type: "image_url", image_url: { url: opts.imageDataUrl } });
+    return {
+      model: model,
+      messages: [
+        { role: "system", content: "You write TeePublic print-on-demand listings. Reply with strict JSON only." },
+        { role: "user", content: content }
+      ],
+      temperature: 0.7,
+      response_format: { type: "json_object" }
+    };
+  }
+  function parseChatListingResponse(data) {
+    var msg = data && data.choices && data.choices[0] && data.choices[0].message;
+    var content = msg && msg.content;
+    var text = "";
+    if (typeof content === "string") text = content;
+    else if (Array.isArray(content)) text = content.map(function (p) { return (p && p.text) || ""; }).join("");
+    if (!text) throw new Error("AI returned an empty listing response");
+    return parseGeminiJSON(text);
+  }
+  function providerApiError(provider, status, data) {
+    var msg = (data && data.error && (data.error.message || data.error)) || "";
+    if (typeof msg !== "string") msg = JSON.stringify(msg);
+    if (status === 401) return provider + ": invalid API key (401). Check the key in Settings (step 4).";
+    if (status === 402 || status === 403) return provider + ": billing/permission problem (" + status + ") — check billing/credits and that the key may use this model. " + msg;
+    if (status === 404) return provider + ": model not found (404) — check the model name in Settings. " + msg;
+    if (status === 429) return provider + ": quota / rate limit (429) — wait or check billing/quota. " + msg;
+    if (status === 400) return provider + " rejected the request (400): " + (msg || "bad request") + " — check the model name in Settings.";
+    return provider + " error " + status + (msg ? ": " + msg : "");
+  }
+  /* Sequential pipeline stages with progress; stops at first error and
+     reports which stage failed. stages: [{name, label, run(ctx)}] */
+  function runPipelineStages(stages, ctx, onProgress) {
+    ctx = ctx || {};
+    var results = {};
+    var chain = Promise.resolve();
+    (stages || []).forEach(function (stage, i) {
+      chain = chain.then(function () {
+        if (onProgress) onProgress({ stage: stage.name, label: stage.label || stage.name, index: i, total: stages.length, state: "running" });
+        return Promise.resolve().then(function () { return stage.run(ctx, results); }).then(function (r) {
+          results[stage.name] = r;
+          if (onProgress) onProgress({ stage: stage.name, label: stage.label || stage.name, index: i, total: stages.length, state: "done", result: r });
+        }, function (e) {
+          e.pipelineStage = stage.name;
+          if (onProgress) onProgress({ stage: stage.name, label: stage.label || stage.name, index: i, total: stages.length, state: "error", error: e });
+          throw e;
+        });
+      });
+    });
+    return chain.then(function () { return results; });
+  }
+
+  /* ---------- v1.3: research, retry, ZIP, profiles ---------- */
+  function searchUrl(template, keyword) {
+    var t = String(template || (CONFIG && CONFIG.defaultSearchUrlTemplate) || "https://www.teepublic.com/t-shirts?query={q}");
+    var q = encodeURIComponent(String(keyword || "").trim());
+    return t.indexOf("{q}") >= 0 ? t.replace("{q}", q) : t + q;
+  }
+  function canonicalResearchUrl(url) {
+    try {
+      var u = new URL(String(url || ""));
+      return u.origin + u.pathname.replace(/\/+$/, "");
+    } catch (e) { return String(url || "").split(/[?#]/)[0].replace(/\/+$/, ""); }
+  }
+  function normalizeResearchItem(item, defaults) {
+    defaults = defaults || {};
+    item = item || {};
+    var url = canonicalResearchUrl(item.url || item.href || "");
+    var title = String(item.title || "").replace(/\s+/g, " ").trim().slice(0, 200);
+    if (!url || !title) return null;
+    return {
+      id: item.id || ("r" + Math.abs(url.split("").reduce(function (a, c) { return ((a << 5) - a + c.charCodeAt(0)) | 0; }, 0)).toString(36)),
+      title: title, url: url,
+      keyword: String(item.keyword || defaults.keyword || "").trim(),
+      tags: splitTags(item.tags || []).slice(0, 15),
+      collectedAt: item.collectedAt || defaults.collectedAt || new Date().toISOString()
+    };
+  }
+  function dedupeResearch(items) {
+    var seen = {}, out = [];
+    (items || []).forEach(function (raw) {
+      var item = normalizeResearchItem(raw);
+      if (!item || seen[item.url]) return;
+      seen[item.url] = 1; out.push(item);
+    });
+    return out;
+  }
+  function researchToCSV(items) {
+    var rows = [["title", "url", "keyword", "tags", "collected_at"]];
+    dedupeResearch(items).forEach(function (r) {
+      rows.push([r.title, r.url, r.keyword, r.tags.join("|"), r.collectedAt]);
+    });
+    return buildCSV(rows);
+  }
+  function buildNichePrompt(items, keyword) {
+    var titles = dedupeResearch(items).slice(0, 100).map(function (r, i) {
+      return (i + 1) + ". " + r.title + (r.tags.length ? " [" + r.tags.join(", ") + "]" : "");
+    });
+    return [
+      "You analyse TeePublic design TITLES collected from search results" + (keyword ? ' for the keyword "' + keyword + '"' : "") + ".",
+      "These are titles only — there is NO sales, rank or revenue data. Do not invent sales figures or claim anything sells.",
+      "Spot recurring themes, audiences, styles and gaps, then propose ORIGINAL design ideas (never copies of a listed design, no brand/character names).",
+      "Return ONLY strict JSON, no markdown:",
+      '{"ideas":[{"niche":"...","angle":"...","designPrompt":"...","exactText":"...","mainTag":"..."}]}',
+      "Give 6-10 ideas. designPrompt: a ready-to-use image prompt for an original t-shirt graphic. exactText: short text for the design or empty string. mainTag: max 39 chars, lowercase.",
+      "Collected titles:",
+      titles.join("\n")
+    ].join("\n");
+  }
+  function parseNicheAnalysis(text) {
+    if (!text) throw new Error("Empty AI response");
+    var s = String(text).trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+    var start = s.indexOf("{"), end = s.lastIndexOf("}");
+    if (start < 0 || end <= start) throw new Error("AI did not return JSON ideas");
+    var obj = JSON.parse(s.slice(start, end + 1));
+    var ideas = Array.isArray(obj) ? obj : (obj.ideas || obj.niches || []);
+    if (!Array.isArray(ideas) || !ideas.length) throw new Error("AI returned no niche ideas");
+    return ideas.slice(0, 12).map(function (idea) {
+      idea = idea || {};
+      return {
+        niche: String(idea.niche || idea.theme || "").trim().slice(0, 120),
+        angle: String(idea.angle || idea.why || "").trim().slice(0, 300),
+        designPrompt: String(idea.designPrompt || idea.prompt || idea.design_prompt || "").trim().slice(0, 600),
+        exactText: String(idea.exactText || idea.exact_text || idea.text || "").trim().slice(0, 80),
+        mainTag: String(idea.mainTag || idea.main_tag || "").trim().toLowerCase().slice(0, LIMITS.mainTagMaxChars)
+      };
+    }).filter(function (idea) { return idea.niche || idea.designPrompt; });
+  }
+  /* Auto-retry: ONLY failures before the Publish/Save click. Anything at or
+     after the click must never auto-retry (duplicate-listing risk). */
+  var RETRYABLE_STAGES = ["form-not-found", "file-set", "fill", "processing-timeout", "file-missing"];
+  function shouldRetryFailure(opts) {
+    opts = opts || {};
+    if (opts.publishClicked) return false;
+    if (RETRYABLE_STAGES.indexOf(opts.stage) < 0) return false;
+    var max = opts.maxRetries == null ? 2 : Math.max(0, Math.min(3, opts.maxRetries));
+    return (opts.attempt || 0) < max;
+  }
+  function retryBackoffSeconds(attempt) {
+    return [15, 30, 60][Math.min(Math.max(attempt || 0, 0), 2)];
+  }
+  /* Store-only ZIP writer (no compression, no CDN). files: [{name, data}]
+     data = Uint8Array | string. Returns Uint8Array. */
+  var CRC_TABLE = null;
+  function crc32(bytes) {
+    if (!CRC_TABLE) {
+      CRC_TABLE = new Int32Array(256);
+      for (var n = 0; n < 256; n++) {
+        var c = n;
+        for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        CRC_TABLE[n] = c;
+      }
+    }
+    var crc = -1;
+    for (var i = 0; i < bytes.length; i++) crc = (crc >>> 8) ^ CRC_TABLE[(crc ^ bytes[i]) & 0xFF];
+    return (crc ^ -1) >>> 0;
+  }
+  function sanitizeZipFilename(name, fallback) {
+    var clean = stripDiacritics(String(name || "")).replace(/[\\/:*?"<>|]+/g, "-")
+      .replace(/\s+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, 100);
+    return clean || fallback || "design.png";
+  }
+  function dedupeZipNames(names) {
+    var seen = {};
+    return (names || []).map(function (name) {
+      var clean = sanitizeZipFilename(name);
+      if (!seen[clean.toLowerCase()]) { seen[clean.toLowerCase()] = 1; return clean; }
+      var dot = clean.lastIndexOf(".");
+      var base = dot > 0 ? clean.slice(0, dot) : clean;
+      var ext = dot > 0 ? clean.slice(dot) : "";
+      var i = 2, candidate;
+      do { candidate = base + "-" + i + ext; i++; } while (seen[candidate.toLowerCase()]);
+      seen[candidate.toLowerCase()] = 1;
+      return candidate;
+    });
+  }
+  function buildZip(files) {
+    var encoder = typeof TextEncoder !== "undefined" ? new TextEncoder() : null;
+    function toBytes(data) {
+      if (typeof data === "string") {
+        if (encoder) return encoder.encode(data);
+        var bin = unescape(encodeURIComponent(data)), arr = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        return arr;
+      }
+      return data instanceof Uint8Array ? data : new Uint8Array(data || []);
+    }
+    var names = dedupeZipNames((files || []).map(function (f) { return f.name; }));
+    var chunks = [], central = [], offset = 0;
+    (files || []).forEach(function (file, idx) {
+      var nameBytes = toBytes(names[idx]);
+      var data = toBytes(file.data);
+      var crc = crc32(data);
+      var local = new DataView(new ArrayBuffer(30));
+      local.setUint32(0, 0x04034b50, true);
+      local.setUint16(4, 20, true);
+      local.setUint16(6, 0x0800, true); // UTF-8 filenames
+      local.setUint16(8, 0, true);      // store
+      local.setUint32(14, crc, true);
+      local.setUint32(18, data.length, true);
+      local.setUint32(22, data.length, true);
+      local.setUint16(26, nameBytes.length, true);
+      chunks.push(new Uint8Array(local.buffer), nameBytes, data);
+      var cen = new DataView(new ArrayBuffer(46));
+      cen.setUint32(0, 0x02014b50, true);
+      cen.setUint16(4, 20, true);
+      cen.setUint16(6, 20, true);
+      cen.setUint16(8, 0x0800, true);
+      cen.setUint16(10, 0, true);
+      cen.setUint32(16, crc, true);
+      cen.setUint32(20, data.length, true);
+      cen.setUint32(24, data.length, true);
+      cen.setUint16(28, nameBytes.length, true);
+      cen.setUint32(42, offset, true);
+      central.push(new Uint8Array(cen.buffer), nameBytes);
+      offset += 30 + nameBytes.length + data.length;
+    });
+    var centralSize = central.reduce(function (a, c) { return a + c.length; }, 0);
+    var end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true);
+    end.setUint16(8, (files || []).length, true);
+    end.setUint16(10, (files || []).length, true);
+    end.setUint32(12, centralSize, true);
+    end.setUint32(16, offset, true);
+    var all = chunks.concat(central, [new Uint8Array(end.buffer)]);
+    var total = all.reduce(function (a, c) { return a + c.length; }, 0);
+    var out = new Uint8Array(total), pos = 0;
+    all.forEach(function (c) { out.set(c, pos); pos += c.length; });
+    return out;
+  }
+  /* Account profiles — store name/status/notes ONLY, never passwords. */
+  function normalizeProfile(p) {
+    p = p || {};
+    return {
+      id: p.id || uid(),
+      storeName: String(p.storeName || "").trim().slice(0, 80),
+      status: p.status === "closed" ? "closed" : "active",
+      notes: String(p.notes || "").trim().slice(0, 300),
+      createdAt: p.createdAt || new Date().toISOString(),
+      daily: (p.daily && typeof p.daily === "object") ? p.daily : {}
+    };
+  }
+  function profileCountOn(profile, dateKey) {
+    return (profile && profile.daily && profile.daily[dateKey || todayKey()]) || 0;
+  }
+  function incrementProfileCounter(profiles, profileId, dateKey, amount) {
+    var key = dateKey || todayKey();
+    return (profiles || []).map(function (p) {
+      if (p.id !== profileId) return p;
+      var daily = Object.assign({}, p.daily || {});
+      daily[key] = (daily[key] || 0) + (amount == null ? 1 : amount);
+      return Object.assign({}, p, { daily: daily });
+    });
+  }
+  function mergeProfileCounts(profiles, counts, dateKey) {
+    // counts: {profileId:{date,count}} from the extension; take the max so
+    // re-polling never double counts.
+    var key = dateKey || todayKey();
+    return (profiles || []).map(function (p) {
+      var c = counts && counts[p.id];
+      if (!c || c.date !== key) return p;
+      var daily = Object.assign({}, p.daily || {});
+      daily[key] = Math.max(daily[key] || 0, c.count || 0);
+      return Object.assign({}, p, { daily: daily });
+    });
+  }
+  function profileCapStatus(profile, cap, dateKey) {
+    var count = profileCountOn(profile, dateKey);
+    return { count: count, cap: cap || 25, overCap: count >= (cap || 25) };
+  }
+  function profilesToCSV(profiles, dateKey) {
+    var key = dateKey || todayKey();
+    var rows = [["store_name", "status", "notes", "created_at", "published_" + key]];
+    (profiles || []).map(normalizeProfile).forEach(function (p) {
+      rows.push([p.storeName, p.status, p.notes, p.createdAt, profileCountOn(p, key)]);
+    });
+    return buildCSV(rows);
+  }
+
+
+  var api = {
+    stripDiacritics: stripDiacritics, normalize: normalize, titleCase: titleCase, escapeHtml: escapeHtml,
+    wordsFromFilename: wordsFromFilename, metadataFromFilename: metadataFromFilename,
+    splitTags: splitTags, dedupeTags: dedupeTags, clampDesign: clampDesign, validateDesign: validateDesign,
+    RISKY_TERMS: RISKY_TERMS, trademarkScan: trademarkScan,
+    parseCSV: parseCSV, buildCSV: buildCSV, designsToCSV: designsToCSV, parseDesignsCSV: parseDesignsCSV,
+    parseGeminiJSON: parseGeminiJSON, buildGeminiPrompt: buildGeminiPrompt,
+    STYLE_PRESETS: STYLE_PRESETS, VARIATION_TWEAKS: VARIATION_TWEAKS, EXPORT_SIZES: EXPORT_SIZES,
+    buildDesignPrompt: buildDesignPrompt, openAiSize: openAiSize, buildOpenAiImageRequest: buildOpenAiImageRequest,
+    parseB64ImageResponse: parseB64ImageResponse, isTransparentBackgroundError: isTransparentBackgroundError,
+    buildGrokImageRequest: buildGrokImageRequest, buildGrokEditRequest: buildGrokEditRequest,
+    providerImageError: providerImageError,
+    buildGeminiImageRequest: buildGeminiImageRequest, parseGeminiImageResponse: parseGeminiImageResponse,
+    geminiImageError: geminiImageError, removeBackgroundPixels: removeBackgroundPixels, trimBounds: trimBounds,
+    exportFit: exportFit, generatedFilename: generatedFilename,
+    applyBackgroundRemovalToPixels: applyBackgroundRemovalToPixels,
+    selectReadyForListing: selectReadyForListing,
+    buildChatListingRequest: buildChatListingRequest,
+    parseChatListingResponse: parseChatListingResponse,
+    providerApiError: providerApiError, runPipelineStages: runPipelineStages,
+    PRODUCTS: PRODUCTS, DEFAULT_COLORS: DEFAULT_COLORS,
+    normalizeProducts: normalizeProducts, normalizeDefaultColor: normalizeDefaultColor,
+    searchUrl: searchUrl, canonicalResearchUrl: canonicalResearchUrl,
+    normalizeResearchItem: normalizeResearchItem, dedupeResearch: dedupeResearch,
+    researchToCSV: researchToCSV, buildNichePrompt: buildNichePrompt, parseNicheAnalysis: parseNicheAnalysis,
+    RETRYABLE_STAGES: RETRYABLE_STAGES, shouldRetryFailure: shouldRetryFailure, retryBackoffSeconds: retryBackoffSeconds,
+    crc32: crc32, sanitizeZipFilename: sanitizeZipFilename, dedupeZipNames: dedupeZipNames, buildZip: buildZip,
+    normalizeProfile: normalizeProfile, profileCountOn: profileCountOn,
+    incrementProfileCounter: incrementProfileCounter, mergeProfileCounts: mergeProfileCounts,
+    profileCapStatus: profileCapStatus, profilesToCSV: profilesToCSV,
+    jitterDelay: jitterDelay, nextReadyDesign: nextReadyDesign, todayKey: todayKey, uid: uid,
+    LIMITS: LIMITS
+  };
+  root.TPA_LIB = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+})(typeof self !== "undefined" ? self : this);
+
+</script>
+<script>
+/* IndexedDB blob store for design files (chrome.storage is far too small).
+   Works in dashboard + background (extension origin) and in a web page.
+   NOTE: content scripts run on the TeePublic origin, so they must ask the
+   background for the file bytes instead of reading this DB directly. */
+(function (root) {
+  "use strict";
+  var DB_NAME = "tpa-designs", STORE = "blobs", VERSION = 1;
+  var dbPromise = null;
+  function open() {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise(function (resolve, reject) {
+      var req = indexedDB.open(DB_NAME, VERSION);
+      req.onupgradeneeded = function () {
+        if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE);
+      };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error); };
+    });
+    return dbPromise;
+  }
+  function tx(mode, fn) {
+    return open().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var t = db.transaction(STORE, mode);
+        var store = t.objectStore(STORE);
+        var req = fn(store);
+        t.oncomplete = function () { resolve(req && req.result); };
+        t.onerror = function () { reject(t.error); };
+        t.onabort = function () { reject(t.error); };
+      });
+    });
+  }
+  var api = {
+    putBlob: function (id, blob) { return tx("readwrite", function (s) { return s.put(blob, id); }); },
+    getBlob: function (id) { return tx("readonly", function (s) { return s.get(id); }); },
+    deleteBlob: function (id) { return tx("readwrite", function (s) { return s.delete(id); }); },
+    clearAll: function () { return tx("readwrite", function (s) { return s.clear(); }); }
+  };
+  root.TPA_DB = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+})(typeof self !== "undefined" ? self : this);
+
+</script>
+<script>
+/* Web dashboard — plain HTML/CSS/JS, any modern browser.
+   Designs: IndexedDB in THIS browser. Metadata/settings: localStorage.
+   Publishing: talks to the companion extension via window.postMessage bridge.
+   The Gemini key never leaves this page except to Google. */
+(function () {
+  "use strict";
+  var CONFIG = window.TPA_CONFIG, LIB = window.TPA_LIB, DB = window.TPA_DB;
+  var KEYS = CONFIG.storageKeys;
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- local storage layer (abstracted) ---------- */
+  var store = {
+    get: function (key, fallback) {
+      try { var v = localStorage.getItem(key); return v == null ? fallback : JSON.parse(v); }
+      catch (e) { return fallback; }
+    },
+    set: function (key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+    }
+  };
+
+  var designs = store.get(KEYS.designs, []);
+  var settings = Object.assign({
+    geminiKey: "", geminiModel: CONFIG.defaultGeminiModel, bannedWords: "",
+    geminiImageModel: CONFIG.defaultGeminiImageModel,
+    openaiKey: "", openaiImageModel: CONFIG.defaultOpenAiImageModel,
+    grokKey: "", grokImageModel: CONFIG.defaultGrokImageModel, genProvider: "gemini",
+    listingProvider: "gemini",
+    openaiChatModel: CONFIG.defaultOpenAiChatModel, grokChatModel: CONFIG.defaultGrokChatModel,
+    autoRemoveBg: false, bgTolerance: 32, bgResize: true,
+    defaultTags: CONFIG.defaultTags, descriptionTemplate: CONFIG.defaultDescriptionTemplate,
+    niche: "", mode: "review", delaySeconds: CONFIG.defaultDelaySeconds,
+    dailyCapWarn: CONFIG.defaultDailyCapWarn, uploadUrl: CONFIG.defaultUploadUrl,
+    includeFlagged: false,
+    maxRetries: CONFIG.defaultMaxRetries,
+    searchUrlTemplate: CONFIG.defaultSearchUrlTemplate,
+    defaultProducts: null, defaultColor: "auto", activeProfileId: ""
+  }, store.get(KEYS.settings, {}));
+  var research = LIB.dedupeResearch(store.get(KEYS.research, []));
+  var nicheIdeas = [];
+  var profiles = (store.get(KEYS.profiles, []) || []).map(LIB.normalizeProfile);
+  function saveResearch() { store.set(KEYS.research, research); }
+  function saveProfiles() { store.set(KEYS.profiles, profiles); }
+  var extStatus = null;          // last status from extension
+  var connected = false;
+  var thumbUrls = {};
+
+  function saveDesigns() { store.set(KEYS.designs, designs); }
+  function saveSettings() { store.set(KEYS.settings, settings); }
+  function esc(s) { return LIB.escapeHtml(s); }
+
+  /* ---------- bridge client ---------- */
+  var bridgeSeq = 0, bridgePending = {};
+  window.addEventListener("message", function (ev) {
+    if (ev.source !== window) return;
+    var d = ev.data;
+    if (!d || d.ns !== CONFIG.bridgeNamespace || d.v !== CONFIG.bridgeVersion) return;
+    if (d.type === "response" && bridgePending[d.id]) {
+      var p = bridgePending[d.id];
+      delete bridgePending[d.id];
+      if (d.ok) p.resolve(d.result); else p.reject(new Error(d.error || "Extension error"));
+    }
+  });
+  function bridgeCall(type, payload, timeoutMs) {
+    return new Promise(function (resolve, reject) {
+      var id = "req-" + (++bridgeSeq) + "-" + Date.now();
+      var timer = setTimeout(function () {
+        delete bridgePending[id];
+        reject(new Error("Extension did not answer (not installed, or this domain is not in the extension manifest)"));
+      }, timeoutMs || 8000);
+      bridgePending[id] = {
+        resolve: function (v) { clearTimeout(timer); resolve(v); },
+        reject: function (e) { clearTimeout(timer); reject(e); }
+      };
+      window.postMessage({ ns: CONFIG.bridgeNamespace, v: CONFIG.bridgeVersion, id: id, type: type, payload: payload || {} }, window.location.origin);
+    });
+  }
+
+  async function pingExtension() {
+    try {
+      var r = await bridgeCall("ping", {}, 4000);
+      connected = true;
+      extStatus = r;
+    } catch (e) {
+      connected = false;
+      extStatus = null;
+    }
+    renderConnection();
+    renderStats();
+    return connected;
+  }
+  function renderConnection() {
+    var pill = $("connPill"), pillText = $("connPillText");
+    if (pill && pillText) {
+      pill.className = "side-status " + (connected ? "ok" : "bad");
+      pillText.textContent = connected ? "Extension connected" : "Extension not detected";
+    }
+    var b = $("connBanner");
+    if (connected) {
+      b.className = "conn ok";
+      b.innerHTML = "🟢 Extension connected (v" + esc(extStatus && extStatus.version || "?") + ") — ready to publish." +
+        '<span class="sub">Queue in extension: ' + esc(extStatus && extStatus.queue && extStatus.queue.state || "idle") +
+        " · Published today: " + esc(extStatus && extStatus.stats && extStatus.stats.publishedToday || 0) + "</span>";
+    } else {
+      b.className = "conn bad";
+      b.innerHTML = "🔴 Extension not detected — you can still prepare designs here." +
+        '<span class="sub">To publish: install the companion extension in THIS browser (the one logged into TeePublic), then reload this page. ' +
+        "If you deployed this dashboard on your own domain, add that domain to the extension manifest matches (see README) and reload the extension.</span>";
+    }
+  }
+
+  /* ---------- rendering ---------- */
+  function renderStats() {
+    $("statPublished").textContent = extStatus && extStatus.stats ? (extStatus.stats.publishedToday || 0) : 0;
+    $("statQueue").textContent = extStatus && extStatus.queue ? extStatus.queue.state : (connected ? "idle" : "no ext");
+    $("statReady").textContent = designs.filter(function (d) { return d.status === "ready" || d.status === "draft"; }).length;
+  }
+  function renderLog() {
+    var log = extStatus && extStatus.queue && extStatus.queue.log || [];
+    $("logList").innerHTML = log.slice(-40).reverse().map(function (e) {
+      return "<li>" + esc(e.t) + " — " + esc(e.msg) + "</li>";
+    }).join("") || '<li class="hint">No extension logs yet. Start a queue and progress will appear here.</li>';
+  }
+  async function thumbFor(d) {
+    if (thumbUrls[d.id]) return thumbUrls[d.id];
+    try {
+      var blob = await DB.getBlob(d.id);
+      if (blob) { thumbUrls[d.id] = URL.createObjectURL(blob); return thumbUrls[d.id]; }
+    } catch (e) {}
+    return "";
+  }
+  async function renderDesigns() {
+    $("designsEmpty").style.display = designs.length ? "none" : "block";
+    var html = "";
+    for (var i = 0; i < designs.length; i++) {
+      var d = designs[i];
+      var flags = d.trademarkFlags || [];
+      var problems = LIB.validateDesign(d);
+      html += '<article class="design" data-id="' + d.id + '">' +
+        '<div><img class="thumb" alt="" src="' + esc(await thumbFor(d)) + '">' +
+        '<div class="fname">' + esc(d.filename) + (d.width ? " · " + d.width + "×" + d.height : "") + "</div>" +
+        '<p><span class="badge ' + esc(d.status) + '">' + esc(d.status) + "</span>" +
+        (d.bgRemoved ? ' <span class="badge bg">🧹 BG removed</span>' : "") +
+        (d.matureFromAi ? ' <span class="badge mature-ai">🤖 mature: AI-set — double-check</span>' : "") +
+        (d.attempts ? ' <span class="badge attempt">↻ attempts: ' + (d.attempts + (d.status === "error" ? 1 : 0)) + "</span>" : "") + "</p>" +
+        (d.warning ? '<div class="flag">⚠ ' + esc(d.warning) + "</div>" : "") +
+        (d.error ? '<div class="flag">❌ ' + esc(d.error) + "</div>" : "") +
+        "</div><div>" +
+        '<label class="check"><input type="checkbox" class="design-select" data-id="' + d.id + '"> Select for AI</label>' +
+        (flags.length ? '<div class="flag">⚠ Trademark helper flagged: <strong>' + esc(flags.join(", ")) + "</strong> — skipped by default.</div>" : "") +
+        (problems.length ? '<div class="flag">Missing: ' + esc(problems.join(", ")) + "</div>" : "") +
+        '<label>Title <span class="count">' + (d.title || "").length + "/" + CONFIG.limits.titleMaxChars + '</span></label>' +
+        '<input type="text" data-field="title" value="' + esc(d.title) + '">' +
+        '<div class="row2"><div><label>Main tag <span class="count">' + (d.mainTag || "").length + "/" + CONFIG.limits.mainTagMaxChars + '</span></label>' +
+        '<input type="text" data-field="mainTag" maxlength="' + CONFIG.limits.mainTagMaxChars + '" value="' + esc(d.mainTag) + '"></div>' +
+        '<div><label>Secondary tags (comma separated, max ' + CONFIG.limits.maxSecondaryTags + ')</label>' +
+        '<input type="text" data-field="tags" value="' + esc(LIB.splitTags(d.tags).join(", ")) + '"></div></div>' +
+        '<label>Description <span class="count">' + (d.description || "").length + "/" + CONFIG.limits.descriptionMaxChars + '</span></label>' +
+        '<textarea data-field="description" rows="2" maxlength="' + CONFIG.limits.descriptionMaxChars + '">' + esc(d.description) + "</textarea>" +
+        '<div class="row2"><div><label>Mature content?</label><select data-field="mature">' +
+        '<option value="no"' + (!d.mature ? " selected" : "") + '>No</option><option value="yes"' + (d.mature ? " selected" : "") + ">Yes</option></select></div>" +
+        '<div><label>Design made for…</label><select data-field="colorMode">' +
+        '<option value="any"' + (d.colorMode === "any" ? " selected" : "") + ">Any shirt color</option>" +
+        '<option value="dark"' + (d.colorMode === "dark" ? " selected" : "") + ">Dark shirts (default Black)</option>" +
+        '<option value="light"' + (d.colorMode === "light" ? " selected" : "") + ">Light shirts (default White)</option></select></div></div>" +
+        '<div class="products"><label>Products on TeePublic (best effort)</label><div class="product-grid">' +
+        LIB.PRODUCTS.map(function (prod) {
+          var on = LIB.normalizeProducts(d.products)[prod.key];
+          return '<label class="check"><input type="checkbox" data-product="' + prod.key + '"' + (on ? " checked" : "") + "> " + esc(prod.label) + "</label>";
+        }).join("") + "</div>" +
+        '<label>Default color</label><select data-field="defaultColor">' +
+        LIB.DEFAULT_COLORS.map(function (c) {
+          var label = c === "auto" ? "Auto (by design color mode)" : c;
+          return '<option value="' + esc(c) + '"' + (LIB.normalizeDefaultColor(d.defaultColor) === c ? " selected" : "") + ">" + esc(label) + "</option>";
+        }).join("") + "</select></div>" +
+        '<div class="btnrow"><button class="btn btn-ai" data-action="ai">🤖 AI</button>' +
+        (d.status === "error" ? '<button class="btn" data-action="retry">↻ Retry this design</button>' : "") +
+        '<button class="btn" data-action="toggle-ready">' + (d.status === "ready" ? "Back to draft" : "✓ Mark ready") + "</button>" +
+        '<button class="btn btn-danger" data-action="remove">Remove</button></div>' +
+        '<div class="bg-controls">' +
+        '<label>🧹 Background removal — tolerance <span class="count">' + (d.bgTolerance == null ? settings.bgTolerance : d.bgTolerance) + '</span> (solid backgrounds work best)</label>' +
+        '<input type="range" min="5" max="90" step="1" data-bg-field="tolerance" value="' + (d.bgTolerance == null ? settings.bgTolerance : d.bgTolerance) + '">' +
+        '<div class="btnrow"><button class="btn" data-action="remove-bg">🧹 Remove BG</button>' +
+        (d.hasOriginal ? '<button class="btn btn-ghost" data-action="restore-original">↩ Restore original</button>' : "") +
+        "</div>" +
+        (d.bgNote ? '<p class="bg-note">' + esc(d.bgNote) + "</p>" : "") +
+        "</div>" +
+        "</div></article>";
+    }
+    $("designsList").innerHTML = html;
+    renderStats();
+  }
+  function refreshFlags(d) {
+    d.trademarkFlags = LIB.trademarkScan(d, settings.bannedWords);
+    return d;
+  }
+
+  /* ---------- add designs ---------- */
+  function imageSize(file) {
+    return new Promise(function (resolve) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () { resolve({ w: img.naturalWidth, h: img.naturalHeight }); URL.revokeObjectURL(url); };
+      img.onerror = function () { resolve({ w: 0, h: 0 }); URL.revokeObjectURL(url); };
+      img.src = url;
+    });
+  }
+  async function addFiles(files) {
+    var warnings = [];
+    for (var i = 0; i < files.length; i++) {
+      var file = files[i];
+      if (!/^image\/(png|jpeg)$/.test(file.type)) { warnings.push(file.name + ": skipped (PNG/JPG only)"); continue; }
+      var size = await imageSize(file);
+      var warn = "";
+      if (file.type !== "image/png") warn = "JPG — transparent PNG is recommended for TeePublic.";
+      if (size.w && size.w < 1500) warn = (warn + " Only " + size.w + "px wide — TeePublic needs ~1500px+ (5000×5500 for all products).").trim();
+      var meta = LIB.metadataFromFilename(file.name, settings);
+      var d = refreshFlags(Object.assign({
+        id: LIB.uid(), filename: file.name, width: size.w, height: size.h,
+        status: "draft", warning: warn, error: "", addedAt: new Date().toISOString()
+      }, meta, { mature: false, colorMode: "any", attempts: 0,
+        products: LIB.normalizeProducts(settings.defaultProducts), defaultColor: settings.defaultColor || "auto" }));
+      await DB.putBlob(d.id, file);
+      designs.push(d);
+      if (settings.autoRemoveBg) {
+        try {
+          await removeBgForDesign(d, { tolerance: settings.bgTolerance, resize: settings.bgResize, quiet: true });
+        } catch (e) {
+          d.bgNote = "⚠ Auto BG removal failed: " + e.message + " (original kept)";
+        }
+      }
+    }
+    saveDesigns();
+    $("addWarnings").innerHTML = warnings.map(function (w) { return "<p>⚠ " + esc(w) + "</p>"; }).join("");
+    await renderDesigns();
+  }
+
+
+  /* ---------- background removal for uploaded designs (v1.2) ---------- */
+  function invalidateThumb(d) {
+    if (thumbUrls[d.id]) { URL.revokeObjectURL(thumbUrls[d.id]); delete thumbUrls[d.id]; }
+  }
+  /* Shared canvas pipeline: optional corner flood-fill BG removal, then
+     optional trim + pad/resize to export size (5000x5500 default). */
+  async function processImageBlob(blob, opts) {
+    opts = opts || {};
+    var bmp = await loadBitmap(blob);
+    var w = bmp.width || bmp.naturalWidth, h = bmp.height || bmp.naturalHeight;
+    if (!w || !h) throw new Error("Could not read image dimensions");
+    var src = document.createElement("canvas");
+    src.width = w; src.height = h;
+    var sctx = src.getContext("2d", { willReadFrequently: true });
+    sctx.drawImage(bmp, 0, 0);
+    var bounds = { x: 0, y: 0, width: w, height: h };
+    var removed = 0;
+    if (opts.removeBg) {
+      var im = sctx.getImageData(0, 0, w, h);
+      var res = LIB.applyBackgroundRemovalToPixels(im.data, w, h, opts.tolerance);
+      removed = res.removed;
+      sctx.putImageData(im, 0, 0);
+      if (opts.resize) bounds = res.bounds || bounds;
+    }
+    if (!opts.resize) {
+      return { blob: await canvasToBlob(src), width: w, height: h, removed: removed };
+    }
+    var target = LIB.EXPORT_SIZES[opts.exportSize] || LIB.EXPORT_SIZES["5000x5500"];
+    var fit = LIB.exportFit(bounds.width, bounds.height, target.width, target.height);
+    var out = document.createElement("canvas");
+    out.width = target.width; out.height = target.height;
+    var octx = out.getContext("2d");
+    octx.imageSmoothingEnabled = true;
+    octx.imageSmoothingQuality = "high";
+    octx.drawImage(src, bounds.x, bounds.y, bounds.width, bounds.height, fit.x, fit.y, fit.width, fit.height);
+    return { blob: await canvasToBlob(out), width: target.width, height: target.height, removed: removed };
+  }
+  async function removeBgForDesign(d, opts) {
+    opts = opts || {};
+    var tolerance = opts.tolerance == null ? (d.bgTolerance == null ? settings.bgTolerance : d.bgTolerance) : opts.tolerance;
+    var resize = opts.resize == null ? settings.bgResize : opts.resize;
+    var blob = await DB.getBlob(d.id);
+    if (!blob) throw new Error("File missing in this browser's storage — re-add the design.");
+    // keep the untouched original once, so Restore always works
+    if (!d.hasOriginal) {
+      var existing = await DB.getBlob(d.id + "__orig");
+      if (!existing) await DB.putBlob(d.id + "__orig", blob);
+      d.hasOriginal = true;
+      d.originalFilename = d.filename;
+      d.originalWidth = d.width; d.originalHeight = d.height;
+    }
+    var processed = await processImageBlob(blob, { removeBg: true, tolerance: tolerance, resize: resize, exportSize: "5000x5500" });
+    await DB.putBlob(d.id, processed.blob);
+    d.width = processed.width; d.height = processed.height;
+    d.bgRemoved = true;
+    d.bgTolerance = tolerance;
+    if (/\.jpe?g$/i.test(d.filename)) d.filename = d.filename.replace(/\.jpe?g$/i, ".png");
+    if (d.warning && /JPG/.test(d.warning)) d.warning = d.warning.replace(/JPG — transparent PNG is recommended for TeePublic\.?\s*/, "").trim();
+    d.bgNote = "🧹 BG removed (tolerance " + tolerance + (resize ? ", trimmed + 5000×5500" : ", same size") +
+      ") at " + new Date().toLocaleTimeString() + ". Checkerboard = transparent. ↩ Restore original brings the untouched file back.";
+    invalidateThumb(d);
+    saveDesigns();
+    if (!opts.quiet) {
+      $("bgStatus").textContent = "🧹 " + d.filename + ": background removed" + (resize ? ", exported 5000×5500 transparent PNG." : ".");
+      await renderDesigns();
+    }
+    return d;
+  }
+  async function restoreOriginal(d) {
+    var orig = await DB.getBlob(d.id + "__orig");
+    if (!orig) { $("bgStatus").textContent = "❌ No original stored for " + d.filename + "."; return; }
+    await DB.putBlob(d.id, orig);
+    await DB.deleteBlob(d.id + "__orig");
+    d.hasOriginal = false;
+    d.bgRemoved = false;
+    if (d.originalFilename) d.filename = d.originalFilename;
+    if (d.originalWidth) { d.width = d.originalWidth; d.height = d.originalHeight; }
+    d.bgNote = "↩ Original restored at " + new Date().toLocaleTimeString() + ".";
+    invalidateThumb(d);
+    saveDesigns();
+    $("bgStatus").textContent = "↩ " + d.filename + ": original restored.";
+    await renderDesigns();
+  }
+  async function removeBgAll() {
+    var targets = designs.filter(function (d) { return ["published", "queued", "uploading"].indexOf(d.status) < 0; });
+    var skipped = designs.length - targets.length;
+    if (!targets.length) { $("bgStatus").textContent = "No designs to process — add some in step 1 first."; return; }
+    var done = 0, failed = [];
+    for (var i = 0; i < targets.length; i++) {
+      $("bgStatus").textContent = "🧹 Removing background " + (i + 1) + "/" + targets.length + " — " + targets[i].filename + "…";
+      try {
+        await removeBgForDesign(targets[i], { tolerance: settings.bgTolerance, resize: settings.bgResize, quiet: true });
+        done++;
+      } catch (e) { failed.push(targets[i].filename + ": " + e.message); }
+    }
+    saveDesigns();
+    await renderDesigns();
+    $("bgStatus").textContent = "🧹 BG removal done: " + done + "/" + targets.length + " design(s)" +
+      (skipped ? ", " + skipped + " skipped (already queued/published)" : "") +
+      (failed.length ? ". Failed: " + failed.join(" · ") : ". Originals kept — restore per design anytime.");
+  }
+
+  /* ---------- metadata generation ---------- */
+  function applyMeta(d, meta) {
+    var c = LIB.clampDesign(Object.assign({}, d, meta));
+    d.title = c.title; d.mainTag = c.mainTag; d.tags = c.tags; d.description = c.description;
+    // AI mature auto-detect: only when AI actually returned it; manual
+    // override in the card still wins afterwards.
+    if (meta && meta.mature !== undefined) { d.mature = !!meta.mature; d.matureFromAi = true; }
+    refreshFlags(d);
+  }
+  function blobToBase64(blob) {
+    return blob.arrayBuffer().then(function (buf) {
+      var bytes = new Uint8Array(buf), bin = "", chunk = 0x8000;
+      for (var i = 0; i < bytes.length; i += chunk) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      return btoa(bin);
+    });
+  }
+  function syncListingKeysFromInputs() {
+    settings.geminiKey = $("geminiKey").value.trim();
+    settings.geminiModel = $("geminiModel").value.trim() || CONFIG.defaultGeminiModel;
+    settings.openaiKey = $("openaiKey").value.trim();
+    settings.openaiChatModel = $("openaiChatModel").value.trim() || CONFIG.defaultOpenAiChatModel;
+    settings.grokKey = $("grokKey").value.trim();
+    settings.grokChatModel = $("grokChatModel").value.trim() || CONFIG.defaultGrokChatModel;
+    settings.listingProvider = $("listingProvider").value || "gemini";
+    saveSettings();
+  }
+  function listingKeyFor(provider) {
+    return provider === "openai" ? settings.openaiKey : provider === "grok" ? settings.grokKey : settings.geminiKey;
+  }
+  function listingProviderName(provider) {
+    return provider === "openai" ? "OpenAI" : provider === "grok" ? "Grok" : "Gemini";
+  }
+  async function aiGenerateGemini(d) {
+    if (!settings.geminiKey) throw new Error("Add your Gemini API key in Settings (step 4) first.");
+    var blob = await DB.getBlob(d.id);
+    var parts = [{ text: LIB.buildGeminiPrompt(d.filename, settings.niche, !!blob) }];
+    if (blob && blob.size < 4 * 1024 * 1024) {
+      parts.push({ inline_data: { mime_type: blob.type || "image/png", data: await blobToBase64(blob) } });
+    }
+    var url = CONFIG.geminiEndpoint + encodeURIComponent(settings.geminiModel || CONFIG.defaultGeminiModel) +
+      ":generateContent?key=" + encodeURIComponent(settings.geminiKey);
+    var res = await fetch(url, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ contents: [{ parts: parts }], generationConfig: { temperature: 0.7 } })
+    });
+    var data = await res.json().catch(function () { return {}; });
+    if (!res.ok) throw new Error(LIB.providerApiError("Gemini", res.status, data));
+    var text = data.candidates && data.candidates[0] && data.candidates[0].content &&
+      data.candidates[0].content.parts && data.candidates[0].content.parts.map(function (p) { return p.text || ""; }).join("");
+    return LIB.parseGeminiJSON(text);
+  }
+  /* OpenAI / Grok chat listing — same BYOK keys as image generation.
+     Image input best-effort; on HTTP 400 retry once text-only. */
+  async function aiGenerateChat(provider, d) {
+    var name = listingProviderName(provider);
+    var key = listingKeyFor(provider);
+    if (!key) throw new Error("Add your " + name + " API key in Settings (step 4) first.");
+    var model = provider === "grok" ? (settings.grokChatModel || CONFIG.defaultGrokChatModel)
+      : (settings.openaiChatModel || CONFIG.defaultOpenAiChatModel);
+    var endpoint = provider === "grok" ? CONFIG.grokChatEndpoint : CONFIG.openAiChatEndpoint;
+    var blob = await DB.getBlob(d.id);
+    var imageDataUrl = null;
+    if (blob && blob.size < 4 * 1024 * 1024) {
+      imageDataUrl = "data:" + (blob.type || "image/png") + ";base64," + await blobToBase64(blob);
+    }
+    function call(withImage) {
+      return providerFetch(name, endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
+        body: JSON.stringify(LIB.buildChatListingRequest(provider,
+          LIB.buildGeminiPrompt(d.filename, settings.niche, withImage),
+          { model: model, imageDataUrl: withImage ? imageDataUrl : null }))
+      });
+    }
+    var r = await call(!!imageDataUrl);
+    if (!r.res.ok && r.res.status === 400 && imageDataUrl) {
+      $("aiStatus").textContent = name + " rejected the image input — retrying text-only…";
+      r = await call(false);
+    }
+    if (!r.res.ok) throw new Error(LIB.providerApiError(name, r.res.status, r.data));
+    return LIB.parseChatListingResponse(r.data);
+  }
+  async function aiGenerate(d, provider) {
+    provider = provider || settings.listingProvider || "gemini";
+    if (provider === "openai" || provider === "grok") return aiGenerateChat(provider, d);
+    return aiGenerateGemini(d);
+  }
+  async function aiForList(list, statusEl) {
+    var el = statusEl || $("aiStatus");
+    if (!list.length) { el.textContent = "Nothing selected."; return 0; }
+    var provider = settings.listingProvider || "gemini";
+    var done = 0, lastError = "";
+    for (var i = 0; i < list.length; i++) {
+      el.textContent = "🤖 " + listingProviderName(provider) + " listing " + (i + 1) + "/" + list.length + " — " + list[i].filename + "…";
+      try { applyMeta(list[i], await aiGenerate(list[i], provider)); done++; }
+      catch (e) { lastError = e.message; el.textContent = "❌ " + list[i].filename + ": " + e.message; }
+      saveDesigns();
+    }
+    if (done) el.textContent = "✅ AI listing done for " + done + "/" + list.length + " design(s) via " + listingProviderName(provider) + ". Review before publishing.";
+    await renderDesigns();
+    if (!done && lastError) throw new Error(lastError);
+    return done;
+  }
+
+  /* ---------- CSV / backup ---------- */
+  function download(name, text, type) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: type || "text/plain" }));
+    a.download = name;
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  }
+
+  /* ---------- queue via extension ---------- */
+  function readQueueSettings() {
+    settings.mode = document.querySelector('input[name="mode"]:checked').value;
+    settings.delaySeconds = Math.max(CONFIG.minDelaySeconds, parseInt($("delayInput").value, 10) || CONFIG.defaultDelaySeconds);
+    settings.dailyCapWarn = Math.max(1, parseInt($("dailyCapInput").value, 10) || CONFIG.defaultDailyCapWarn);
+    settings.uploadUrl = $("uploadUrlInput").value.trim() || CONFIG.defaultUploadUrl;
+    settings.includeFlagged = $("includeFlagged").checked;
+    settings.maxRetries = Math.max(0, Math.min(3, parseInt($("maxRetriesInput").value, 10) || 0));
+    saveSettings();
+    return settings;
+  }
+  async function startQueue(opts) {
+    opts = opts || {};
+    readQueueSettings();
+    if (!await pingExtension()) {
+      $("queueStatus").textContent = "❌ Extension not detected. Install it in this browser, reload this page, then Start again. Your designs stay saved here.";
+      return { sent: 0, flaggedSkipped: 0, error: "Extension not detected" };
+    }
+    // valid drafts become ready
+    designs.forEach(function (d) {
+      refreshFlags(d);
+      if (d.status === "draft" && !LIB.validateDesign(d).length) d.status = "ready";
+    });
+    var selection = LIB.selectReadyForListing(designs, { includeFlagged: settings.includeFlagged });
+    var toSend = opts.onlyIds ? selection.ready.filter(function (d) { return opts.onlyIds.indexOf(d.id) >= 0; }) : selection.ready;
+    var flaggedSkipped = selection.flaggedSkipped.length;
+    if (!toSend.length) {
+      $("queueStatus").textContent = "Nothing ready to publish" + (flaggedSkipped ? " (" + flaggedSkipped + " trademark-flagged design(s) skipped — tick 'include flagged' to send them)." : ". Add designs and fill title/tags/description first.");
+      saveDesigns(); await renderDesigns();
+      return { sent: 0, flaggedSkipped: flaggedSkipped, error: "Nothing ready to publish" };
+    }
+    if (flaggedSkipped) $("queueStatus").textContent = "⚠ " + flaggedSkipped + " trademark-flagged design(s) will be SKIPPED (not sent).";
+    if (settings.mode === "auto" && !confirm("Auto-publish " + toSend.length + " design(s) without review? First time, Review mode with 1 design is strongly recommended.")) {
+      return { sent: 0, flaggedSkipped: flaggedSkipped, error: "Cancelled by user" };
+    }
+
+    var bar = $("sendProgress"), fill = $("sendProgressBar");
+    bar.style.display = "block";
+    for (var i = 0; i < toSend.length; i++) {
+      var d = toSend[i];
+      $("queueStatus").textContent = "Sending design " + (i + 1) + "/" + toSend.length + " to extension — " + d.filename;
+      fill.style.width = Math.round((i / toSend.length) * 100) + "%";
+      var blob = await DB.getBlob(d.id);
+      if (!blob) { d.status = "error"; d.error = "File missing in this browser's storage — re-add the design."; continue; }
+      var dataUrl = "data:" + (blob.type || "image/png") + ";base64," + await blobToBase64(blob);
+      try {
+        await bridgeCall("sendDesign", {
+          design: {
+            id: d.id, filename: d.filename, title: d.title, mainTag: d.mainTag, tags: d.tags,
+            description: d.description, mature: !!d.mature, colorMode: d.colorMode,
+            products: LIB.normalizeProducts(d.products), defaultColor: LIB.normalizeDefaultColor(d.defaultColor),
+            attempts: d.attempts || 0,
+            trademarkFlags: d.trademarkFlags || [], status: "ready"
+          },
+          dataUrl: dataUrl
+        }, 60000);
+        d.status = "queued"; d.error = "";
+      } catch (e) {
+        d.status = "error"; d.error = "Send to extension failed: " + e.message;
+      }
+      saveDesigns();
+    }
+    fill.style.width = "100%";
+    var sentCount = toSend.filter(function (d) { return d.status === "queued"; }).length;
+    var startError = "";
+    try {
+      var activeProfile = profiles.find(function (pr) { return pr.id === settings.activeProfileId; });
+      await bridgeCall("startQueue", {
+        mode: settings.mode, delaySeconds: settings.delaySeconds,
+        dailyCapWarn: settings.dailyCapWarn, uploadUrl: settings.uploadUrl,
+        includeFlagged: settings.includeFlagged, maxRetries: settings.maxRetries,
+        profileId: activeProfile ? activeProfile.id : "",
+        profileName: activeProfile ? activeProfile.storeName : ""
+      }, 15000);
+      $("queueStatus").textContent = "▶ Queue started in the extension (" + settings.mode + " mode, " + sentCount + " design(s) sent" +
+        (flaggedSkipped ? ", " + flaggedSkipped + " trademark-flagged skipped" : "") +
+        "). Switch to the TeePublic tab it opened; keep it open." +
+        (settings.mode === "review" ? " Review mode stops before Publish — you publish." : "");
+    } catch (e) {
+      startError = e.message;
+      $("queueStatus").textContent = "❌ Could not start queue: " + e.message;
+    }
+    setTimeout(function () { bar.style.display = "none"; fill.style.width = "0"; }, 1500);
+    await renderDesigns();
+    pollStatus();
+    return { sent: sentCount, flaggedSkipped: flaggedSkipped, mode: settings.mode, error: startError || undefined };
+  }
+  async function queueAction(type) {
+    if (!await pingExtension()) { $("queueStatus").textContent = "❌ Extension not detected."; return; }
+    try {
+      await bridgeCall(type, {}, 10000);
+      $("queueStatus").textContent = "Sent: " + type;
+    } catch (e) { $("queueStatus").textContent = "❌ " + e.message; }
+    pollStatus();
+  }
+  async function pollStatus() {
+    if (!connected) return;
+    try {
+      var r = await bridgeCall("getStatus", {}, 6000);
+      extStatus = r;
+      // merge extension statuses back into local designs
+      var changed = false;
+      (r.designs || []).forEach(function (ed) {
+        var local = designs.find(function (d) { return d.id === ed.id; });
+        if (local && (local.status !== ed.status || (ed.attempts || 0) !== (local.attempts || 0))) {
+          local.status = ed.status; local.error = ed.error || ""; local.attempts = ed.attempts || 0; changed = true;
+        }
+      });
+      if (changed) { saveDesigns(); if (!document.activeElement || !document.activeElement.closest("#designsList")) renderDesigns(); }
+      if (r.stats && r.stats.profileCounts) {
+        var mergedProfiles = LIB.mergeProfileCounts(profiles, r.stats.profileCounts);
+        if (JSON.stringify(mergedProfiles) !== JSON.stringify(profiles)) { profiles = mergedProfiles; saveProfiles(); renderProfiles(); }
+      }
+      if (r.researchCount != null && r.researchCount > 0) importResearch(true);
+      renderConnection(); renderStats(); renderLog();
+    } catch (e) { connected = false; renderConnection(); }
+  }
+
+  /* ---------- Design Generator (Gemini / OpenAI / Grok, BYOK) ---------- */
+  var genResults = [];
+  var genReference = null;   // {name, mimeType, base64, file}
+  var genCancel = false;
+  var genBusy = false;
+  var PROVIDER_NOTES = {
+    gemini: "💳 Gemini image: PAID, no free tier (~3–5¢/image at 1K). Billing must be enabled on your Google project. Uses your Gemini key from Settings. Best text spelling.",
+    openai: "💳 OpenAI image: PAID per image, price varies by quality (low = cheapest). Uses your OpenAI key from Settings. Tries transparent background first; if the model rejects it, retries opaque and background removal cleans it.",
+    grok: "💳 Grok (xAI) image: PAID, ~4–8¢/image. Uses your xAI key from Settings."
+  };
+  var QUALITY_OPTIONS = {
+    gemini: [["1K", "1K (cheaper)"], ["2K", "2K (bigger, pricier)"]],
+    openai: [["auto", "Auto quality"], ["low", "Low (cheapest)"], ["medium", "Medium"], ["high", "High (priciest)"]],
+    grok: [["1k", "1K resolution"], ["2k", "2K resolution"]]
+  };
+  function syncGenKeysFromInputs() {
+    settings.geminiKey = $("geminiKey").value.trim();
+    settings.geminiImageModel = $("geminiImageModel").value.trim() || CONFIG.defaultGeminiImageModel;
+    settings.openaiKey = $("openaiKey").value.trim();
+    settings.openaiImageModel = $("openaiImageModel").value.trim() || CONFIG.defaultOpenAiImageModel;
+    settings.grokKey = $("grokKey").value.trim();
+    settings.grokImageModel = $("grokImageModel").value.trim() || CONFIG.defaultGrokImageModel;
+    saveSettings();
+  }
+  function updateGenProviderUI() {
+    var provider = $("genProvider").value;
+    $("genProviderNote").textContent = PROVIDER_NOTES[provider] || "";
+    var sel = $("genQuality");
+    var prev = sel.value;
+    sel.innerHTML = (QUALITY_OPTIONS[provider] || []).map(function (o) {
+      return '<option value="' + o[0] + '">' + o[1] + "</option>";
+    }).join("");
+    if (prev && (QUALITY_OPTIONS[provider] || []).some(function (o) { return o[0] === prev; })) sel.value = prev;
+    $("genQualityLabel").textContent = provider === "openai" ? "Quality" : "Resolution";
+  }
+  function base64ToBlob(base64, mimeType) {
+    var bin = atob(base64), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: mimeType || "image/png" });
+  }
+  function networkError(provider, e) {
+    return new Error(provider + " call failed from the browser (" + e.message + "). This can be network or CORS blocking the direct call — check your connection, key and model name in Settings, then retry.");
+  }
+  async function providerFetch(provider, url, options) {
+    var res;
+    try { res = await fetch(url, options); }
+    catch (e) { throw networkError(provider, e); }
+    var data = await res.json().catch(function () { return {}; });
+    return { res: res, data: data };
+  }
+  async function generateWithGemini(prompt, opts) {
+    if (!settings.geminiKey) throw new Error("Add your Gemini API key in Settings (step 4) first.");
+    var model = settings.geminiImageModel || CONFIG.defaultGeminiImageModel;
+    var url = CONFIG.geminiEndpoint + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(settings.geminiKey);
+    function call(noImageConfig) {
+      return providerFetch("Gemini", url, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(LIB.buildGeminiImageRequest(prompt, {
+          aspect: opts.aspect, imageSize: opts.quality, noImageConfig: noImageConfig,
+          reference: genReference ? { mimeType: genReference.mimeType, data: genReference.base64 } : null
+        }))
+      });
+    }
+    var r = await call(false);
+    if (!r.res.ok && r.res.status === 400) {
+      // API may reject imageConfig fields — retry once without them
+      $("genStatus").textContent = "Gemini rejected image options, retrying without them…";
+      r = await call(true);
+    }
+    if (!r.res.ok) throw new Error(LIB.geminiImageError(r.res.status, r.data));
+    var img = LIB.parseGeminiImageResponse(r.data);
+    return base64ToBlob(img.base64, img.mimeType);
+  }
+  async function generateWithOpenAI(prompt, opts) {
+    if (!settings.openaiKey) throw new Error("Add your OpenAI API key in Settings (step 4) first.");
+    var model = settings.openaiImageModel || CONFIG.defaultOpenAiImageModel;
+    var headers = { Authorization: "Bearer " + settings.openaiKey };
+    if (genReference) {
+      var form = new FormData();
+      form.append("model", model);
+      form.append("prompt", prompt);
+      form.append("image", genReference.file, genReference.name || "reference.png");
+      form.append("size", LIB.openAiSize(opts.aspect));
+      var er = await providerFetch("OpenAI", CONFIG.openAiEditsEndpoint, { method: "POST", headers: headers, body: form });
+      if (!er.res.ok) throw new Error(LIB.providerImageError("OpenAI (reference edit)", er.res.status, er.data));
+      var eimg = LIB.parseB64ImageResponse(er.data, "OpenAI");
+      if (eimg.base64) return base64ToBlob(eimg.base64, eimg.mimeType);
+      return fetchImageUrl("OpenAI", eimg.url);
+    }
+    function call(transparent) {
+      return providerFetch("OpenAI", CONFIG.openAiImagesEndpoint, {
+        method: "POST",
+        headers: Object.assign({ "Content-Type": "application/json" }, headers),
+        body: JSON.stringify(LIB.buildOpenAiImageRequest(prompt, {
+          model: model, aspect: opts.aspect, quality: opts.quality, transparent: transparent
+        }))
+      });
+    }
+    var r = await call(true);
+    if (!r.res.ok && LIB.isTransparentBackgroundError(r.res.status, r.data)) {
+      $("genStatus").textContent = "OpenAI model rejected transparent background — retrying opaque (background removal will clean it)…";
+      r = await call(false);
+    }
+    if (!r.res.ok) throw new Error(LIB.providerImageError("OpenAI", r.res.status, r.data));
+    var img = LIB.parseB64ImageResponse(r.data, "OpenAI");
+    if (img.base64) return base64ToBlob(img.base64, img.mimeType);
+    return fetchImageUrl("OpenAI", img.url);
+  }
+  async function fetchImageUrl(provider, url) {
+    var res;
+    try { res = await fetch(url); }
+    catch (e) { throw networkError(provider, e); }
+    if (!res.ok) throw new Error(provider + " image URL fetch failed (" + res.status + ") — URLs expire fast, generate again.");
+    return res.blob();
+  }
+  async function generateWithGrok(prompt, opts) {
+    if (!settings.grokKey) throw new Error("Add your Grok (xAI) API key in Settings (step 4) first.");
+    var model = settings.grokImageModel || CONFIG.defaultGrokImageModel;
+    var body = genReference
+      ? LIB.buildGrokEditRequest(prompt, { model: model, aspect: opts.aspect, resolution: opts.quality, referenceMime: genReference.mimeType, referenceData: genReference.base64 })
+      : LIB.buildGrokImageRequest(prompt, { model: model, aspect: opts.aspect, resolution: opts.quality });
+    var url = genReference ? CONFIG.grokEditsEndpoint : CONFIG.grokImagesEndpoint;
+    var r = await providerFetch("Grok", url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + settings.grokKey },
+      body: JSON.stringify(body)
+    });
+    if (!r.res.ok) throw new Error(LIB.providerImageError(genReference ? "Grok (reference edit)" : "Grok", r.res.status, r.data));
+    var img = LIB.parseB64ImageResponse(r.data, "Grok");
+    if (img.base64) return base64ToBlob(img.base64, img.mimeType);
+    return fetchImageUrl("Grok", img.url); // ephemeral URL: fetch immediately
+  }
+  function generateOne(provider, prompt, opts) {
+    if (provider === "openai") return generateWithOpenAI(prompt, opts);
+    if (provider === "grok") return generateWithGrok(prompt, opts);
+    return generateWithGemini(prompt, opts);
+  }
+  /* ----- post-processing: BG removal + trim + export size ----- */
+  function loadBitmap(blob) {
+    if (window.createImageBitmap) return createImageBitmap(blob);
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(blob), img = new Image();
+      img.onload = function () { URL.revokeObjectURL(url); resolve(img); };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("Could not decode generated image")); };
+      img.src = url;
+    });
+  }
+  function canvasToBlob(canvas) {
+    return new Promise(function (resolve, reject) {
+      canvas.toBlob(function (b) { b ? resolve(b) : reject(new Error("PNG export failed")); }, "image/png");
+    });
+  }
+  async function processGenerated(blob, opts) {
+    return processImageBlob(blob, {
+      removeBg: opts.removeBg, tolerance: opts.tolerance,
+      resize: true, exportSize: opts.exportSize
+    });
+  }
+  async function refreshGenResult(r) {
+    var processed = await processGenerated(r.originalBlob, r);
+    r.processedBlob = processed.blob;
+    r.width = processed.width; r.height = processed.height;
+    if (r.previewUrl) URL.revokeObjectURL(r.previewUrl);
+    r.previewUrl = URL.createObjectURL(processed.blob);
+  }
+  function renderGenResults() {
+    $("genResults").innerHTML = genResults.map(function (r) {
+      return '<article class="gen-result" data-gen-id="' + r.id + '">' +
+        '<img alt="generated design" src="' + esc(r.previewUrl) + '">' +
+        '<p class="gen-meta">' + esc(r.filename) + " · " + esc(r.provider) + " · " + r.width + "×" + r.height +
+        (r.added ? " · ✅ in queue" : "") + "</p>" +
+        '<label class="check"><input type="checkbox" data-gen-field="removeBg"' + (r.removeBg ? " checked" : "") + "> Remove BG</label>" +
+        '<label class="check">Tolerance <span class="count">' + r.tolerance + '</span></label>' +
+        '<input type="range" min="5" max="90" step="1" value="' + r.tolerance + '" data-gen-field="tolerance">' +
+        '<div class="btnrow">' +
+        '<button class="btn btn-primary" data-gen-action="add">➕ Add to queue</button>' +
+        '<button class="btn" data-gen-action="download">⬇ PNG</button>' +
+        '<button class="btn" data-gen-action="regen">🔄 Regenerate</button>' +
+        '<button class="btn btn-danger" data-gen-action="remove">✕</button>' +
+        "</div></article>";
+    }).join("");
+  }
+  function readGenOpts() {
+    return {
+      idea: $("genIdea").value.trim(),
+      exactText: $("genExactText").value.trim(),
+      style: $("genStyle").value,
+      customStyle: $("genCustomStyle").value.trim(),
+      provider: $("genProvider").value,
+      colorMode: $("genColorMode").value,
+      aspect: $("genAspect").value,
+      quality: $("genQuality").value,
+      exportSize: $("genExportSize").value,
+      removeBg: $("genRemoveBg").checked,
+      tolerance: parseInt($("genBgTolerance").value, 10) || 32,
+      count: Math.min(8, Math.max(1, parseInt($("genCount").value, 10) || 1))
+    };
+  }
+  async function makeGenResult(opts, index) {
+    var prompt = LIB.buildDesignPrompt({
+      idea: opts.idea, exactText: opts.exactText, style: opts.style, customStyle: opts.customStyle,
+      colorMode: opts.colorMode, variationIndex: index, hasReference: !!genReference
+    });
+    var blob = await generateOne(opts.provider, prompt, opts);
+    var r = {
+      id: LIB.uid(), originalBlob: blob, processedBlob: null, previewUrl: "",
+      prompt: prompt, provider: opts.provider, index: index,
+      idea: opts.idea, exactText: opts.exactText, colorMode: opts.colorMode,
+      removeBg: opts.removeBg, tolerance: opts.tolerance, exportSize: opts.exportSize,
+      filename: LIB.generatedFilename(opts.idea, opts.exactText, index),
+      added: false, width: 0, height: 0, opts: opts
+    };
+    await refreshGenResult(r);
+    return r;
+  }
+  async function runGeneration() {
+    if (genBusy) return [];
+    syncGenKeysFromInputs();
+    var opts = readGenOpts();
+    if (!opts.idea && !genReference) { $("genStatus").textContent = "✏️ Write a niche / idea first (or add a reference image)."; return []; }
+    genBusy = true; genCancel = false;
+    $("btnGenerate").disabled = true;
+    $("btnGenCancel").style.display = "";
+    var bar = $("genProgress"), fill = $("genProgressBar");
+    bar.style.display = "block";
+    var done = 0, errors = [], fresh = [];
+    for (var i = 0; i < opts.count; i++) {
+      if (genCancel) { $("genStatus").textContent = "⏹ Cancelled after " + done + " design(s)."; break; }
+      $("genStatus").textContent = "🎨 Generating " + (i + 1) + "/" + opts.count + " with " + opts.provider + "… (paid per image, can take 10–60s each)";
+      fill.style.width = Math.round((i / opts.count) * 100) + "%";
+      try {
+        var r = await makeGenResult(opts, i);
+        fresh.push(r);
+        genResults.unshift(r);
+        renderGenResults();
+        done++;
+      } catch (e) {
+        errors.push(e.message);
+        $("genStatus").textContent = "❌ Variation " + (i + 1) + ": " + e.message;
+        if (/API key|billing|invalid|quota/i.test(e.message)) break; // same error would repeat
+      }
+    }
+    fill.style.width = "100%";
+    if (!genCancel) {
+      $("genStatus").textContent = done
+        ? "✅ Generated " + done + " design(s). Check text spelling, preview on black/white, then ➕ Add to queue."
+        : "❌ Nothing generated. " + (errors[0] || "");
+    }
+    setTimeout(function () { bar.style.display = "none"; fill.style.width = "0"; }, 1200);
+    $("btnGenerate").disabled = false;
+    $("btnGenCancel").style.display = "none";
+    genBusy = false;
+    if (!fresh.length && errors.length) throw new Error(errors[0]);
+    return fresh;
+  }
+
+  /* ---------- one-click pipeline (v1.2) ----------
+     Generate -> Remove BG -> Queue -> AI listing -> trademark check ->
+     send to extension + start (publish mode respected; Review never
+     auto-publishes; flagged designs skipped + reported). */
+  var pipelineBusy = false;
+  async function runPipeline() {
+    if (pipelineBusy || genBusy) return;
+    syncGenKeysFromInputs();
+    syncListingKeysFromInputs();
+    syncDefaultsFromInputs();
+    readQueueSettings();
+    var opts = readGenOpts();
+    var designKey = opts.provider === "openai" ? settings.openaiKey
+      : opts.provider === "grok" ? settings.grokKey : settings.geminiKey;
+    // Preflight BEFORE spending money on generation
+    if (!opts.idea && !genReference) { $("genStatus").textContent = "✏️ Pipeline: write a niche / idea first (or add a reference image)."; return; }
+    if (!designKey) { $("genStatus").textContent = "❌ Pipeline stopped: add your " + listingProviderName(opts.provider) + " API key in Settings (step 4) first — nothing generated, nothing charged."; return; }
+    if (!listingKeyFor(settings.listingProvider)) {
+      $("genStatus").textContent = "❌ Pipeline stopped: AI listing needs your " + listingProviderName(settings.listingProvider) +
+        " API key (Settings, step 4), or change the listing provider in step 2. Nothing generated, nothing charged.";
+      return;
+    }
+    if (!await pingExtension()) {
+      $("genStatus").textContent = "❌ Pipeline stopped: extension not detected in this browser — install it, reload, then run the pipeline. Nothing generated, nothing charged.";
+      return;
+    }
+    pipelineBusy = true;
+    $("btnPipeline").disabled = true;
+    $("btnGenerate").disabled = true;
+    var ctx = { generated: [], queued: [] };
+    try {
+      await LIB.runPipelineStages([
+        { name: "generate", label: "🎨 Generating designs", run: async function () {
+            ctx.generated = await runGeneration();
+            if (!ctx.generated.length) throw new Error("No designs were generated");
+            return ctx.generated.length;
+        } },
+        { name: "removeBg", label: "🧹 Removing backgrounds", run: async function () {
+            for (var i = 0; i < ctx.generated.length; i++) {
+              var r = ctx.generated[i];
+              r.removeBg = true;
+              await refreshGenResult(r);
+            }
+            renderGenResults();
+            return ctx.generated.length;
+        } },
+        { name: "queue", label: "➕ Adding to queue", run: async function () {
+            for (var i = 0; i < ctx.generated.length; i++) {
+              ctx.queued.push(await addGenResultToQueue(ctx.generated[i], { skipAi: true, skipScroll: true }));
+            }
+            return ctx.queued.length;
+        } },
+        { name: "listing", label: "🤖 AI listing (title/tags/description)", run: async function () {
+            var done = await aiForList(ctx.queued.slice(), $("genStatus"));
+            if (!done) throw new Error("AI listing failed for every design");
+            return done;
+        } },
+        { name: "trademark", label: "🛡 Trademark check", run: async function () {
+            var flagged = [];
+            ctx.queued.forEach(function (d) {
+              refreshFlags(d);
+              if ((d.trademarkFlags || []).length && !settings.includeFlagged) flagged.push(d.filename + " (" + d.trademarkFlags.join(", ") + ")");
+              else if (!LIB.validateDesign(d).length) d.status = "ready";
+            });
+            saveDesigns();
+            await renderDesigns();
+            ctx.flagged = flagged;
+            if (flagged.length === ctx.queued.length) {
+              throw new Error("All " + flagged.length + " design(s) are trademark-flagged and were NOT sent: " + flagged.join(" · ") +
+                ". Edit them in step 2 or tick 'include flagged' in step 3.");
+            }
+            return flagged.length;
+        } },
+        { name: "send", label: "🚀 Sending to TeePublic", run: async function () {
+            var summary = await startQueue();
+            if (!summary || !summary.sent) throw new Error((summary && summary.error) || "Nothing was sent to the extension");
+            ctx.summary = summary;
+            return summary.sent;
+        } }
+      ], ctx, function (ev) {
+        if (ev.state === "running") $("genStatus").textContent = "🚀 Pipeline " + (ev.index + 1) + "/" + ev.total + ": " + ev.label + "…";
+      });
+      $("genStatus").textContent = "✅ Pipeline done: " + ctx.summary.sent + " design(s) sent to TeePublic in " + ctx.summary.mode + " mode" +
+        (ctx.flagged && ctx.flagged.length ? "; " + ctx.flagged.length + " trademark-flagged skipped (" + ctx.flagged.join(" · ") + ")" : "") +
+        (ctx.summary.mode === "review" ? ". Review mode: check the TeePublic tab and click Publish yourself." : ". Watch the TeePublic tab.");
+    } catch (e) {
+      $("genStatus").textContent = "❌ Pipeline stopped at stage '" + (e.pipelineStage || "?") + "': " + e.message +
+        " Designs already in the queue stay saved — fix the problem and use 🚀 List all ready on TeePublic (step 3).";
+    }
+    $("btnPipeline").disabled = false;
+    $("btnGenerate").disabled = false;
+    pipelineBusy = false;
+  }
+  function syncDefaultsFromInputs() {
+    settings.defaultTags = $("defaultTags").value;
+    settings.descriptionTemplate = $("descTemplate").value;
+    settings.niche = $("nicheInput").value;
+    saveSettings();
+  }
+
+  async function addGenResultToQueue(r, opts) {
+    opts = opts || {};
+    settings.defaultTags = $("defaultTags").value;
+    settings.descriptionTemplate = $("descTemplate").value;
+    settings.niche = $("nicheInput").value;
+    saveSettings();
+    var meta = LIB.metadataFromFilename(r.filename, settings);
+    var d = refreshFlags(Object.assign({
+      id: LIB.uid(), filename: r.filename, width: r.width, height: r.height,
+      status: "draft", error: "", addedAt: new Date().toISOString(),
+      warning: r.exactText ? "AI-generated — check the text spelling (\"" + r.exactText + "\") before publishing." : "AI-generated — check the artwork before publishing."
+    }, meta, { mature: false, colorMode: r.colorMode, attempts: 0,
+      products: LIB.normalizeProducts(settings.defaultProducts), defaultColor: settings.defaultColor || "auto" }));
+    await DB.putBlob(d.id, r.processedBlob);
+    designs.push(d);
+    r.added = true;
+    saveDesigns();
+    renderGenResults();
+    await renderDesigns();
+    if (!opts.skipAi && $("genAiMeta").checked && listingKeyFor(settings.listingProvider || "gemini")) {
+      $("genStatus").textContent = "🤖 Running AI title/tags for " + r.filename + "…";
+      try {
+        applyMeta(d, await aiGenerate(d));
+        saveDesigns();
+        await renderDesigns();
+        $("genStatus").textContent = "✅ Added to queue with AI title/tags — review in step 2.";
+      } catch (e) {
+        $("genStatus").textContent = "✅ Added to queue (filename title/tags). AI metadata failed: " + e.message;
+      }
+    } else if (!opts.skipAi) {
+      $("genStatus").textContent = "✅ Added to queue — review title/tags in step 2, then publish in step 3.";
+    }
+    if (!opts.skipScroll) {
+      var step2 = $("designsList");
+      if (step2 && step2.scrollIntoView) step2.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    return d;
+  }
+  function downloadBlob(name, blob) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  }
+  function initGenerator() {
+    $("genProvider").value = settings.genProvider || "gemini";
+    updateGenProviderUI();
+    $("genProvider").addEventListener("change", function () {
+      settings.genProvider = $("genProvider").value;
+      saveSettings();
+      updateGenProviderUI();
+    });
+    $("genStyle").addEventListener("change", function () {
+      $("genCustomStyleWrap").style.display = $("genStyle").value === "custom" ? "" : "none";
+    });
+    $("genBgTolerance").addEventListener("input", function () {
+      $("genBgToleranceVal").textContent = $("genBgTolerance").value;
+    });
+    document.querySelectorAll(".gen-preview-btn").forEach(function (b) {
+      b.addEventListener("click", function () {
+        $("genResults").className = "gen-results preview-" + b.getAttribute("data-preview");
+      });
+    });
+    $("btnGenRef").addEventListener("click", function () { $("genRefInput").click(); });
+    $("genRefInput").addEventListener("change", async function () {
+      var file = $("genRefInput").files[0];
+      if (!file) return;
+      genReference = { name: file.name, mimeType: file.type || "image/png", file: file, base64: await blobToBase64(file) };
+      $("genRefName").textContent = "🖼 " + file.name + " (inspiration only — original variation)";
+      $("btnGenRefClear").style.display = "";
+      $("genRefInput").value = "";
+    });
+    $("btnGenRefClear").addEventListener("click", function () {
+      genReference = null;
+      $("genRefName").textContent = "";
+      $("btnGenRefClear").style.display = "none";
+    });
+    $("btnGenerate").addEventListener("click", function () { runGeneration().catch(function () {}); });
+    $("btnPipeline").addEventListener("click", function () { runPipeline(); });
+    $("btnGenCancel").addEventListener("click", function () { genCancel = true; });
+    $("genResults").addEventListener("click", async function (e) {
+      var btn = e.target.closest("[data-gen-action]");
+      if (!btn) return;
+      var card = btn.closest(".gen-result");
+      var r = genResults.find(function (x) { return x.id === card.getAttribute("data-gen-id"); });
+      if (!r) return;
+      var action = btn.getAttribute("data-gen-action");
+      if (action === "add") { syncListingKeysFromInputs(); addGenResultToQueue(r); }
+      else if (action === "download") downloadBlob(r.filename, r.processedBlob);
+      else if (action === "remove") {
+        genResults = genResults.filter(function (x) { return x.id !== r.id; });
+        if (r.previewUrl) URL.revokeObjectURL(r.previewUrl);
+        renderGenResults();
+      } else if (action === "regen") {
+        if (genBusy) return;
+        syncGenKeysFromInputs();
+        genBusy = true;
+        $("genStatus").textContent = "🔄 Regenerating " + r.filename + "…";
+        try {
+          var fresh = await makeGenResult(r.opts, r.index + genResults.length + 1);
+          fresh.filename = r.filename;
+          genResults[genResults.indexOf(r)] = fresh;
+          renderGenResults();
+          $("genStatus").textContent = "✅ Regenerated " + r.filename + ".";
+        } catch (err) {
+          $("genStatus").textContent = "❌ Regenerate failed: " + err.message;
+        }
+        genBusy = false;
+      }
+    });
+    $("genResults").addEventListener("change", async function (e) {
+      var field = e.target.getAttribute("data-gen-field");
+      if (!field) return;
+      var card = e.target.closest(".gen-result");
+      var r = genResults.find(function (x) { return x.id === card.getAttribute("data-gen-id"); });
+      if (!r) return;
+      if (field === "removeBg") r.removeBg = e.target.checked;
+      if (field === "tolerance") r.tolerance = parseInt(e.target.value, 10) || 32;
+      try { await refreshGenResult(r); renderGenResults(); }
+      catch (err) { $("genStatus").textContent = "❌ Reprocess failed: " + err.message; }
+    });
+  }
+
+
+  /* ---------- v1.3: ZIP download, research, profiles ---------- */
+  async function downloadZip(filename, files) {
+    var bytes = LIB.buildZip(files);
+    downloadBlob(filename, new Blob([bytes], { type: "application/zip" }));
+  }
+  async function blobBytes(blob) { return new Uint8Array(await blob.arrayBuffer()); }
+  async function downloadQueueZip() {
+    if (!designs.length) { $("queueStatus").textContent = "No designs in the queue to zip."; return; }
+    var files = [], missing = 0;
+    for (var i = 0; i < designs.length; i++) {
+      var d = designs[i];
+      var blob = await DB.getBlob(d.id);
+      if (!blob) { missing++; continue; }
+      var base = LIB.sanitizeZipFilename((d.title || d.filename || "design").replace(/\.[a-z0-9]+$/i, ""));
+      files.push({ name: base + ".png", data: await blobBytes(blob) });
+    }
+    files.push({ name: "metadata.csv", data: LIB.designsToCSV(designs) });
+    await downloadZip("teepublic-designs.zip", files);
+    $("queueStatus").textContent = "⬇ ZIP downloaded: " + (files.length - 1) + " design(s) + metadata.csv" + (missing ? " (" + missing + " missing file(s) skipped)" : "") + ".";
+  }
+  async function downloadGeneratedZip() {
+    if (!genResults.length) { $("genStatus").textContent = "No generated designs yet — generate some first."; return; }
+    var files = [];
+    for (var i = 0; i < genResults.length; i++) {
+      files.push({ name: genResults[i].filename, data: await blobBytes(genResults[i].processedBlob) });
+    }
+    await downloadZip("generated-designs.zip", files);
+    $("genStatus").textContent = "⬇ ZIP downloaded: " + files.length + " generated design(s).";
+  }
+  function renderResearch() {
+    $("researchCount").textContent = research.length + " collected design(s)";
+    $("researchList").innerHTML = research.slice(-60).reverse().map(function (r) {
+      return '<div class="research-item"><a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.title) + "</a>" +
+        '<span class="meta">' + esc(r.keyword || "") + (r.tags.length ? " · " + esc(r.tags.join(", ")) : "") + "</span>" +
+        '<span class="spacer"></span><button class="btn btn-ghost" data-research-remove="' + esc(r.url) + '">✕</button></div>';
+    }).join("") || '<p class="hint">Nothing collected yet. Open TeePublic search, click 🔎 Collect in the extension panel, come back here.</p>';
+    $("nicheIdeas").innerHTML = nicheIdeas.map(function (idea, i) {
+      return '<article class="idea-card"><h4>💡 ' + esc(idea.niche || "Idea " + (i + 1)) + "</h4>" +
+        (idea.angle ? "<p>" + esc(idea.angle) + "</p>" : "") +
+        '<p class="prompt">' + esc(idea.designPrompt) + "</p>" +
+        (idea.exactText ? "<p>Text: <strong>" + esc(idea.exactText) + "</strong></p>" : "") +
+        (idea.mainTag ? "<p>Main tag: <strong>" + esc(idea.mainTag) + "</strong></p>" : "") +
+        '<div class="btnrow"><button class="btn btn-primary" data-idea-send="' + i + '">🎨 Send to Design Generator</button>' +
+        '<button class="btn" data-idea-copy="' + i + '">📋 Copy prompt</button></div></article>';
+    }).join("");
+  }
+  var importingResearch = false;
+  async function importResearch(quiet) {
+    if (importingResearch || !connected) return 0;
+    importingResearch = true;
+    try {
+      var r = await bridgeCall("getResearch", {}, 10000);
+      var before = research.length;
+      research = LIB.dedupeResearch(research.concat(r.items || []));
+      saveResearch();
+      renderResearch();
+      var added = research.length - before;
+      if (!quiet || added) {
+        $("researchStatus").textContent = "🔎 Research: " + research.length + " design(s) collected" +
+          (added ? " (" + added + " new imported from extension)" : "") + ". Titles only — no sales data.";
+      }
+      return added;
+    } catch (e) {
+      if (!quiet) $("researchStatus").textContent = "❌ Import failed: " + e.message;
+      return 0;
+    } finally { importingResearch = false; }
+  }
+  async function aiText(provider, prompt) {
+    provider = provider || settings.listingProvider || "gemini";
+    var name = listingProviderName(provider);
+    var key = listingKeyFor(provider);
+    if (!key) throw new Error("Add your " + name + " API key in Settings (step 4) first.");
+    if (provider === "gemini") {
+      var url = CONFIG.geminiEndpoint + encodeURIComponent(settings.geminiModel || CONFIG.defaultGeminiModel) +
+        ":generateContent?key=" + encodeURIComponent(key);
+      var gr = await providerFetch("Gemini", url, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.8 } })
+      });
+      if (!gr.res.ok) throw new Error(LIB.providerApiError("Gemini", gr.res.status, gr.data));
+      var text = gr.data.candidates && gr.data.candidates[0] && gr.data.candidates[0].content &&
+        gr.data.candidates[0].content.parts && gr.data.candidates[0].content.parts.map(function (x) { return x.text || ""; }).join("");
+      if (!text) throw new Error("Gemini returned an empty response");
+      return text;
+    }
+    var model = provider === "grok" ? (settings.grokChatModel || CONFIG.defaultGrokChatModel)
+      : (settings.openaiChatModel || CONFIG.defaultOpenAiChatModel);
+    var endpoint = provider === "grok" ? CONFIG.grokChatEndpoint : CONFIG.openAiChatEndpoint;
+    var r = await providerFetch(name, endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
+      body: JSON.stringify({
+        model: model, temperature: 0.8, response_format: { type: "json_object" },
+        messages: [
+          { role: "system", content: "You analyse print-on-demand niche titles. Reply with strict JSON only." },
+          { role: "user", content: prompt }
+        ]
+      })
+    });
+    if (!r.res.ok) throw new Error(LIB.providerApiError(name, r.res.status, r.data));
+    var msg = r.data.choices && r.data.choices[0] && r.data.choices[0].message;
+    var content = msg && msg.content;
+    var out = typeof content === "string" ? content
+      : (Array.isArray(content) ? content.map(function (x) { return (x && x.text) || ""; }).join("") : "");
+    if (!out) throw new Error(name + " returned an empty response");
+    return out;
+  }
+  async function runAiNiches() {
+    syncListingKeysFromInputs();
+    if (!research.length) { $("researchStatus").textContent = "Collect some designs first (Open TeePublic search → 🔎 Collect in the extension panel)."; return; }
+    var provider = settings.listingProvider || "gemini";
+    $("researchStatus").textContent = "🤖 " + listingProviderName(provider) + " analysing " + Math.min(research.length, 100) + " collected title(s)…";
+    try {
+      var text = await aiText(provider, LIB.buildNichePrompt(research, $("researchKeyword").value.trim()));
+      nicheIdeas = LIB.parseNicheAnalysis(text);
+      renderResearch();
+      $("researchStatus").textContent = "✅ " + nicheIdeas.length + " original idea(s) from collected titles. Ideas, not sales facts — check trademarks/originality before publishing.";
+    } catch (e) {
+      $("researchStatus").textContent = "❌ AI niche analysis failed: " + e.message;
+    }
+  }
+  function renderDefaultProducts() {
+    var defaults = LIB.normalizeProducts(settings.defaultProducts);
+    $("defaultProducts").innerHTML = LIB.PRODUCTS.map(function (prod) {
+      return '<label class="check"><input type="checkbox" data-default-product="' + prod.key + '"' +
+        (defaults[prod.key] ? " checked" : "") + "> " + esc(prod.label) + "</label>";
+    }).join("");
+    $("defaultColor").value = settings.defaultColor || "auto";
+  }
+  function readDefaultProducts() {
+    var out = {};
+    document.querySelectorAll("[data-default-product]").forEach(function (c) {
+      out[c.getAttribute("data-default-product")] = c.checked;
+    });
+    settings.defaultProducts = LIB.normalizeProducts(out);
+    settings.defaultColor = $("defaultColor").value || "auto";
+    saveSettings();
+    return settings;
+  }
+  function renderProfiles() {
+    var cap = settings.dailyCapWarn || CONFIG.defaultDailyCapWarn;
+    $("activeProfile").innerHTML = '<option value="">— none —</option>' + profiles.map(function (pr) {
+      return '<option value="' + esc(pr.id) + '"' + (settings.activeProfileId === pr.id ? " selected" : "") + ">" +
+        esc(pr.storeName) + " (" + esc(pr.status) + ")</option>";
+    }).join("");
+    $("profilesList").innerHTML = profiles.map(function (pr) {
+      var st = LIB.profileCapStatus(pr, cap);
+      return '<div class="research-item"><strong>' + esc(pr.storeName) + "</strong>" +
+        '<span class="badge ' + (pr.status === "active" ? "published" : "error") + '">' + esc(pr.status) + "</span>" +
+        '<span class="meta">published today: ' + st.count + "/" + st.cap +
+        (st.overCap ? " ⚠ cap warning reached" : "") +
+        (pr.notes ? " · " + esc(pr.notes) : "") + "</span>" +
+        '<span class="spacer"></span>' +
+        '<button class="btn btn-ghost" data-profile-toggle="' + esc(pr.id) + '">' + (pr.status === "active" ? "Close" : "Activate") + "</button>" +
+        '<button class="btn btn-ghost" data-profile-remove="' + esc(pr.id) + '">✕</button></div>';
+    }).join("") || '<p class="hint">No profiles yet — add your store name above (never a password).</p>';
+  }
+
+  /* ---------- wire UI ---------- */
+  function init() {
+    document.title = CONFIG.brand;
+    $("brandTitle").textContent = CONFIG.brand;
+    $("brandTagline").textContent = CONFIG.tagline;
+    if ($("versionLabel")) $("versionLabel").textContent = "v" + CONFIG.version;
+    $("defaultTags").value = settings.defaultTags;
+    $("descTemplate").value = settings.descriptionTemplate;
+    $("nicheInput").value = settings.niche;
+    $("delayInput").value = settings.delaySeconds;
+    $("dailyCapInput").value = settings.dailyCapWarn;
+    $("uploadUrlInput").value = settings.uploadUrl;
+    $("includeFlagged").checked = !!settings.includeFlagged;
+    $("geminiKey").value = settings.geminiKey;
+    $("geminiModel").value = settings.geminiModel;
+    $("geminiImageModel").value = settings.geminiImageModel;
+    $("openaiKey").value = settings.openaiKey;
+    $("openaiImageModel").value = settings.openaiImageModel;
+    $("grokKey").value = settings.grokKey;
+    $("grokImageModel").value = settings.grokImageModel;
+    $("openaiChatModel").value = settings.openaiChatModel;
+    $("grokChatModel").value = settings.grokChatModel;
+    $("listingProvider").value = settings.listingProvider || "gemini";
+    $("autoRemoveBg").checked = !!settings.autoRemoveBg;
+    $("bgResize").checked = settings.bgResize !== false;
+    $("bgTolerance").value = settings.bgTolerance;
+    $("bgToleranceVal").textContent = settings.bgTolerance;
+    $("bannedWords").value = settings.bannedWords;
+    $("maxRetriesInput").value = settings.maxRetries == null ? CONFIG.defaultMaxRetries : settings.maxRetries;
+    $("searchUrlTemplate").value = settings.searchUrlTemplate || CONFIG.defaultSearchUrlTemplate;
+    var modeEl = document.querySelector('input[name="mode"][value="' + settings.mode + '"]');
+    if (modeEl) modeEl.checked = true;
+
+    var dz = $("dropzone"), fi = $("fileInput");
+    dz.addEventListener("click", function () { fi.click(); });
+    fi.addEventListener("change", function () { addFiles(Array.prototype.slice.call(fi.files)); fi.value = ""; });
+    ["dragenter", "dragover"].forEach(function (t) {
+      dz.addEventListener(t, function (e) { e.preventDefault(); dz.classList.add("drag"); });
+    });
+    ["dragleave", "drop"].forEach(function (t) {
+      dz.addEventListener(t, function (e) { e.preventDefault(); dz.classList.remove("drag"); });
+    });
+    dz.addEventListener("drop", function (e) {
+      addFiles(Array.prototype.slice.call(e.dataTransfer.files || []));
+    });
+    $("autoRemoveBg").addEventListener("change", function () {
+      settings.autoRemoveBg = $("autoRemoveBg").checked; saveSettings();
+      $("bgStatus").textContent = settings.autoRemoveBg
+        ? "🧹 Auto-remove BG ON: new uploads get background removal (originals kept for restore)."
+        : "Auto-remove BG off. Use 🧹 Remove BG per design or Remove BG — all designs.";
+    });
+    $("bgResize").addEventListener("change", function () {
+      settings.bgResize = $("bgResize").checked; saveSettings();
+    });
+    $("bgTolerance").addEventListener("input", function () {
+      settings.bgTolerance = parseInt($("bgTolerance").value, 10) || 32;
+      $("bgToleranceVal").textContent = settings.bgTolerance;
+      saveSettings();
+    });
+    $("btnRemoveBgAll").addEventListener("click", function () { removeBgAll(); });
+    $("listingProvider").addEventListener("change", function () {
+      settings.listingProvider = $("listingProvider").value; saveSettings();
+      $("listingProviderNote").textContent = "AI listing via " + listingProviderName(settings.listingProvider) +
+        " — same API key as the Design Generator (Settings, step 4). The AI looks at the design image where the provider supports it.";
+    });
+
+    function syncDefaults() {
+      settings.defaultTags = $("defaultTags").value;
+      settings.descriptionTemplate = $("descTemplate").value;
+      settings.niche = $("nicheInput").value;
+      saveSettings();
+    }
+    ["defaultTags", "descTemplate", "nicheInput"].forEach(function (id) {
+      $(id).addEventListener("change", syncDefaults);
+    });
+
+    $("btnGenFilename").addEventListener("click", async function () {
+      syncDefaults();
+      designs.forEach(function (d) { applyMeta(d, LIB.metadataFromFilename(d.filename, settings)); });
+      saveDesigns(); await renderDesigns();
+      $("aiStatus").textContent = "✏️ Titles/tags/descriptions generated from filenames for " + designs.length + " design(s).";
+    });
+    $("btnApplyDefaults").addEventListener("click", async function () {
+      syncDefaults();
+      designs.forEach(function (d) {
+        d.tags = LIB.dedupeTags(LIB.splitTags(d.tags).concat(LIB.splitTags(settings.defaultTags)), d.mainTag);
+        if (!d.description) d.description = settings.descriptionTemplate.replace(/\{title\}/g, d.title);
+        refreshFlags(d);
+      });
+      saveDesigns(); await renderDesigns();
+    });
+    $("btnGenAiAll").addEventListener("click", function () {
+      syncDefaults(); syncListingKeysFromInputs();
+      aiForList(designs.slice()).catch(function () {});
+    });
+    $("btnGenAiSelected").addEventListener("click", function () {
+      syncDefaults(); syncListingKeysFromInputs();
+      var ids = Array.prototype.slice.call(document.querySelectorAll(".design-select:checked"))
+        .map(function (c) { return c.getAttribute("data-id"); });
+      aiForList(designs.filter(function (d) { return ids.indexOf(d.id) >= 0; })).catch(function () {});
+    });
+    $("selectAll").addEventListener("change", function () {
+      document.querySelectorAll(".design-select").forEach(function (c) { c.checked = $("selectAll").checked; });
+    });
+
+    $("designsList").addEventListener("change", async function (e) {
+      var card = e.target.closest(".design");
+      if (!card) return;
+      var d = designs.find(function (x) { return x.id === card.getAttribute("data-id"); });
+      if (!d) return;
+      var productKey = e.target.getAttribute("data-product");
+      if (productKey) {
+        d.products = LIB.normalizeProducts(d.products);
+        d.products[productKey] = e.target.checked;
+        saveDesigns();
+        return;
+      }
+      if (e.target.getAttribute("data-bg-field") === "tolerance") {
+        d.bgTolerance = parseInt(e.target.value, 10) || 32;
+        saveDesigns();
+        await renderDesigns();
+        return;
+      }
+      var field = e.target.getAttribute("data-field");
+      if (field) {
+        if (field === "tags") d.tags = LIB.dedupeTags(e.target.value, d.mainTag);
+        else if (field === "mature") { d.mature = e.target.value === "yes"; d.matureFromAi = false; }
+        else d[field] = e.target.value;
+        var c = LIB.clampDesign(d);
+        d.title = c.title; d.mainTag = c.mainTag; d.tags = c.tags; d.description = c.description;
+        d.products = c.products; d.defaultColor = c.defaultColor;
+        refreshFlags(d);
+        saveDesigns();
+        await renderDesigns();
+      }
+    });
+    $("designsList").addEventListener("click", async function (e) {
+      var btn = e.target.closest("[data-action]");
+      if (!btn) return;
+      var card = btn.closest(".design");
+      var d = designs.find(function (x) { return x.id === card.getAttribute("data-id"); });
+      if (!d) return;
+      var action = btn.getAttribute("data-action");
+      if (action === "remove") {
+        designs = designs.filter(function (x) { return x.id !== d.id; });
+        await DB.deleteBlob(d.id);
+        await DB.deleteBlob(d.id + "__orig");
+        invalidateThumb(d);
+        saveDesigns(); await renderDesigns();
+      } else if (action === "remove-bg") {
+        btn.disabled = true;
+        $("bgStatus").textContent = "🧹 Removing background — " + d.filename + "…";
+        try { await removeBgForDesign(d, {}); }
+        catch (err) { $("bgStatus").textContent = "❌ BG removal failed for " + d.filename + ": " + err.message; await renderDesigns(); }
+      } else if (action === "restore-original") {
+        await restoreOriginal(d);
+      } else if (action === "toggle-ready") {
+        d.status = d.status === "ready" ? "draft" : "ready";
+        saveDesigns(); await renderDesigns();
+      } else if (action === "retry") {
+        d.status = "ready"; d.attempts = 0; d.error = "";
+        refreshFlags(d);
+        saveDesigns(); await renderDesigns();
+        $("queueStatus").textContent = "↻ Re-sending " + d.filename + " to TeePublic…";
+        startQueue({ onlyIds: [d.id] });
+      } else if (action === "ai") {
+        syncDefaults(); syncListingKeysFromInputs();
+        aiForList([d]).catch(function () {});
+      }
+    });
+
+    $("btnCsvTemplate").addEventListener("click", function () {
+      download("teepublic-listings-template.csv",
+        "filename,title,description,main_tag,tags\n" +
+        'funny-cat.png,"Funny Cat Astronaut","A funny cat in space, great gift for cat lovers.",funny cat,"cat|astronaut|space|funny|gift"\n', "text/csv");
+    });
+    $("btnCsvImport").addEventListener("click", function () { $("csvInput").click(); });
+    $("csvInput").addEventListener("change", async function () {
+      var file = $("csvInput").files[0];
+      if (!file) return;
+      var rows = LIB.parseDesignsCSV(await file.text());
+      var matched = 0;
+      rows.forEach(function (r) {
+        var d = designs.find(function (x) { return x.filename.toLowerCase() === r.filename.toLowerCase(); });
+        if (!d) return;
+        if (r.title) d.title = r.title;
+        if (r.description) d.description = r.description;
+        if (r.mainTag) d.mainTag = r.mainTag;
+        if (r.tags.length) d.tags = r.tags;
+        d.mature = r.mature;
+        if (["dark", "light", "any"].indexOf(r.colorMode) >= 0) d.colorMode = r.colorMode;
+        var c = LIB.clampDesign(d);
+        d.title = c.title; d.mainTag = c.mainTag; d.tags = c.tags; d.description = c.description;
+        refreshFlags(d);
+        matched++;
+      });
+      saveDesigns(); await renderDesigns();
+      $("aiStatus").textContent = "⬆ CSV imported: " + matched + "/" + rows.length + " row(s) matched a design by filename.";
+      $("csvInput").value = "";
+    });
+    $("btnCsvExport").addEventListener("click", function () {
+      download("teepublic-queue.csv", LIB.designsToCSV(designs), "text/csv");
+    });
+
+    $("btnStart").addEventListener("click", function () { startQueue(); });
+    $("btnListAll").addEventListener("click", function () { startQueue(); });
+    $("btnPause").addEventListener("click", function () { queueAction("pauseQueue"); });
+    $("btnResume").addEventListener("click", function () { queueAction("resumeQueue"); });
+    $("btnStop").addEventListener("click", function () { queueAction("stopQueue"); });
+
+    $("btnClearDone").addEventListener("click", async function () {
+      var keep = [];
+      for (var i = 0; i < designs.length; i++) {
+        if (["published", "skipped", "error"].indexOf(designs[i].status) >= 0) {
+          await DB.deleteBlob(designs[i].id);
+          await DB.deleteBlob(designs[i].id + "__orig");
+        }
+        else keep.push(designs[i]);
+      }
+      designs = keep;
+      saveDesigns(); await renderDesigns();
+    });
+    $("btnBackupExport").addEventListener("click", function () {
+      var safeSettings = Object.assign({}, settings); delete safeSettings.geminiKey; delete safeSettings.openaiKey; delete safeSettings.grokKey;
+      download("teepublic-automation-backup.json",
+        JSON.stringify({ brand: CONFIG.brand, version: CONFIG.version, designs: designs, settings: safeSettings }, null, 2),
+        "application/json");
+    });
+    $("btnBackupImport").addEventListener("click", function () { $("backupInput").click(); });
+    $("backupInput").addEventListener("change", async function () {
+      var file = $("backupInput").files[0];
+      if (!file) return;
+      try {
+        var data = JSON.parse(await file.text());
+        if (Array.isArray(data.designs)) {
+          data.designs.forEach(function (rd) {
+            var existing = designs.find(function (d) { return d.id === rd.id || d.filename === rd.filename; });
+            if (existing) Object.assign(existing, rd, { id: existing.id });
+            else designs.push(Object.assign({ status: "draft", warning: "Metadata restored — re-add the image file if the thumbnail is empty." }, rd));
+          });
+        }
+        if (data.settings) { settings = Object.assign(settings, data.settings); saveSettings(); }
+        designs.forEach(refreshFlags);
+        saveDesigns();
+        $("settingsStatus").textContent = "✅ Backup restored (metadata only — design files are not in the backup). Reloading…";
+        setTimeout(function () { location.reload(); }, 900);
+      } catch (e) {
+        $("settingsStatus").textContent = "❌ Restore failed: " + e.message;
+      }
+      $("backupInput").value = "";
+    });
+
+    $("btnSaveSettings").addEventListener("click", function () {
+      settings.geminiKey = $("geminiKey").value.trim();
+      settings.geminiModel = $("geminiModel").value.trim() || CONFIG.defaultGeminiModel;
+      syncGenKeysFromInputs();
+      settings.bannedWords = $("bannedWords").value;
+      settings.searchUrlTemplate = $("searchUrlTemplate").value.trim() || CONFIG.defaultSearchUrlTemplate;
+      syncListingKeysFromInputs();
+      syncDefaults();
+      readQueueSettings();
+      designs.forEach(refreshFlags);
+      saveDesigns();
+      renderDesigns();
+      $("settingsStatus").textContent = "✅ Settings saved in this browser.";
+    });
+
+
+    /* v1.3 wiring: research, products defaults, ZIP, profiles */
+    renderDefaultProducts();
+    renderResearch();
+    renderProfiles();
+    $("btnOpenSearch").addEventListener("click", function () {
+      settings.searchUrlTemplate = $("searchUrlTemplate").value.trim() || CONFIG.defaultSearchUrlTemplate;
+      saveSettings();
+      var kw = $("researchKeyword").value.trim();
+      window.open(LIB.searchUrl(settings.searchUrlTemplate, kw), "_blank");
+      $("researchStatus").textContent = "🔎 TeePublic search opened" + (kw ? ' for "' + kw + '"' : "") +
+        ". On that page click 🔎 Collect designs in the extension panel, then come back here.";
+    });
+    $("btnImportResearch").addEventListener("click", async function () {
+      if (!await pingExtension()) { $("researchStatus").textContent = "❌ Extension not detected in this browser — install it, reload, collect on TeePublic, then import."; return; }
+      importResearch(false);
+    });
+    $("btnAiNiches").addEventListener("click", function () { runAiNiches(); });
+    $("btnResearchCsv").addEventListener("click", function () {
+      download("teepublic-research.csv", LIB.researchToCSV(research), "text/csv");
+    });
+    $("btnResearchClear").addEventListener("click", async function () {
+      research = []; nicheIdeas = []; saveResearch(); renderResearch();
+      if (connected) { try { await bridgeCall("clearResearch", {}, 8000); } catch (e) {} }
+      $("researchStatus").textContent = "🧹 Research cleared (dashboard + extension).";
+    });
+    $("researchList").addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-research-remove]");
+      if (!btn) return;
+      research = research.filter(function (r) { return r.url !== btn.getAttribute("data-research-remove"); });
+      saveResearch(); renderResearch();
+    });
+    $("nicheIdeas").addEventListener("click", async function (e) {
+      var send = e.target.closest("[data-idea-send]");
+      var copy = e.target.closest("[data-idea-copy]");
+      if (send) {
+        var idea = nicheIdeas[parseInt(send.getAttribute("data-idea-send"), 10)];
+        if (!idea) return;
+        $("genIdea").value = idea.designPrompt || idea.niche;
+        $("genExactText").value = idea.exactText || "";
+        $("nicheInput").value = idea.mainTag || idea.niche || "";
+        settings.niche = $("nicheInput").value; saveSettings();
+        $("researchStatus").textContent = "🎨 Idea sent to the Design Generator — check the prompt, choose provider, Generate (or the 🚀 pipeline).";
+        $("genIdea").scrollIntoView({ behavior: "smooth", block: "center" });
+      } else if (copy) {
+        var idea2 = nicheIdeas[parseInt(copy.getAttribute("data-idea-copy"), 10)];
+        if (!idea2) return;
+        try { await navigator.clipboard.writeText(idea2.designPrompt); $("researchStatus").textContent = "📋 Prompt copied."; }
+        catch (err) { $("researchStatus").textContent = "Copy failed — select the prompt text manually."; }
+      }
+    });
+    $("defaultProducts").addEventListener("change", function () { readDefaultProducts(); });
+    $("defaultColor").addEventListener("change", function () { readDefaultProducts(); });
+    $("btnApplyProducts").addEventListener("click", async function () {
+      readDefaultProducts();
+      designs.forEach(function (d) {
+        d.products = LIB.normalizeProducts(settings.defaultProducts);
+        d.defaultColor = settings.defaultColor;
+      });
+      saveDesigns(); await renderDesigns();
+      $("aiStatus").textContent = "✅ Default products + color applied to " + designs.length + " design(s).";
+    });
+    $("btnDownloadQueueZip").addEventListener("click", function () { downloadQueueZip(); });
+    $("btnDownloadGenZip").addEventListener("click", function () { downloadGeneratedZip(); });
+    $("btnAddProfile").addEventListener("click", function () {
+      var name = $("profileName").value.trim();
+      if (!name) { $("profileStatusMsg").textContent = "✏️ Write the store name first (never a password)."; return; }
+      var profile = LIB.normalizeProfile({ storeName: name, status: $("profileStatus").value, notes: $("profileNotes").value });
+      profiles.push(profile);
+      if (!settings.activeProfileId) settings.activeProfileId = profile.id;
+      saveProfiles(); saveSettings(); renderProfiles();
+      $("profileName").value = ""; $("profileNotes").value = "";
+      $("profileStatusMsg").textContent = "✅ Profile added: " + profile.storeName + " (no password stored).";
+    });
+    $("activeProfile").addEventListener("change", function () {
+      settings.activeProfileId = $("activeProfile").value;
+      saveSettings(); renderProfiles();
+    });
+    $("btnProfilesCsv").addEventListener("click", function () {
+      download("teepublic-profiles.csv", LIB.profilesToCSV(profiles), "text/csv");
+    });
+    $("profilesList").addEventListener("click", function (e) {
+      var toggle = e.target.closest("[data-profile-toggle]");
+      var remove = e.target.closest("[data-profile-remove]");
+      if (toggle) {
+        var pr = profiles.find(function (x) { return x.id === toggle.getAttribute("data-profile-toggle"); });
+        if (pr) pr.status = pr.status === "active" ? "closed" : "active";
+      } else if (remove) {
+        var id = remove.getAttribute("data-profile-remove");
+        profiles = profiles.filter(function (x) { return x.id !== id; });
+        if (settings.activeProfileId === id) settings.activeProfileId = "";
+        saveSettings();
+      } else return;
+      saveProfiles(); renderProfiles();
+    });
+
+    initGenerator();
+    renderDesigns();
+    renderLog();
+    pingExtension().then(function () { pollStatus(); });
+    setInterval(pollStatus, 3000);
+    setInterval(function () { if (!connected) pingExtension(); }, 10000);
+  }
+  document.addEventListener("DOMContentLoaded", init);
+})();
+
+</script>
+</body>
+</html>
